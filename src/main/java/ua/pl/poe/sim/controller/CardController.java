@@ -1,6 +1,8 @@
 package ua.pl.poe.sim.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ua.pl.poe.sim.entity.Card;
 import ua.pl.poe.sim.service.CardService;
@@ -14,24 +16,31 @@ public class CardController {
     @Autowired
     private CardService cardService;
 
-    @PostMapping("/cards")
+    @PostMapping("/cards/")
     public Card createCard(@RequestBody Card card) {
         return cardService.saveCard(card);
     }
 
-    @GetMapping("/cards")
-    public List<Card> getAllCards() {
-        return cardService.fetchCardsList();
+    @GetMapping("/cards/")
+    public ResponseEntity<List<Card>> getAllCards() {
+        var cards = cardService.fetchCardsList();
+        if (cards.isEmpty()) return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+        return new ResponseEntity<>(cards, HttpStatus.OK);
     }
 
-    @GetMapping("/cards/{id}")
-    public Card getCard(@PathVariable Integer id) {
-        return cardService.fetchCardById(id);
+    @GetMapping("/cards/{cardId}")
+    public Card getCardById(@PathVariable("cardId") Integer cardId) {
+        return cardService.fetchCardById(cardId);
     }
 
-    @GetMapping("/cards/{number}")
-    public Card getCardByNumber(@PathVariable Integer number) {
-        return cardService.fetchCardById(number);
+    @GetMapping("/cards/search/fuzzy/{phoneNumberPattern}")
+    public List<Card> getCardsByPhoneNumberPattern(@PathVariable("phoneNumberPattern") String phoneNumberPattern) {
+        return cardService.fetchCardByPhoneNumberPattern(phoneNumberPattern);
+    }
+
+    @GetMapping("/cards/search/exact/{phoneNumberExact}")
+    public Card getCardByCardNumber(@PathVariable("phoneNumberExact") String phoneNumberExact) {
+        return cardService.fetchCardByPhoneNumber(phoneNumberExact);
     }
 }
 
