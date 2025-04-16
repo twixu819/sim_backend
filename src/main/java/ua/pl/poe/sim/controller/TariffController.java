@@ -14,13 +14,13 @@ public class TariffController {
     @Autowired
     private TariffService tariffService;
 
-    @GetMapping(value = "/tariffs", params = "operatorId")
-    public List<Tariff> getTariffsByOperatorId(@RequestParam("operatorId") Integer operatorId) {
+    @GetMapping("/tariffs/operators/{operator-id}")
+    public List<Tariff> getTariffsByOperatorId(@PathVariable("operator-id") Integer operatorId) {
         return tariffService.fetchTariffsByOperator(operatorId);
     }
 
-    @GetMapping(value = "/tariffs", params = "id")
-    public Tariff getTariffById(@RequestParam("id") Integer id) {
+    @GetMapping("/tariffs/{id}")
+    public Tariff getTariffById(@PathVariable("id") Integer id) {
         return tariffService.fetchTariffById(id);
     }
 }

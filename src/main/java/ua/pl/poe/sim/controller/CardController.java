@@ -16,12 +16,12 @@ public class CardController {
     @Autowired
     private CardService cardService;
 
-    @PostMapping("/cards/")
+    @PostMapping("/cards")
     public Card createCard(@RequestBody Card card) {
         return cardService.saveCard(card);
     }
 
-    @GetMapping("/cards/")
+    @GetMapping("/cards")
     public ResponseEntity<List<Card>> getAllCards() {
         var cards = cardService.fetchCardsList();
         if (cards.isEmpty()) return new ResponseEntity<>(HttpStatus.NO_CONTENT);
