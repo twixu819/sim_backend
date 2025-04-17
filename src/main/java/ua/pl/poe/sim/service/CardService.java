@@ -1,6 +1,5 @@
 package ua.pl.poe.sim.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ua.pl.poe.sim.entity.Card;
@@ -12,8 +11,11 @@ import java.util.List;
 @Service
 public class CardService {
 
-    @Autowired
-    private CardRepository cardRepository;
+    private final CardRepository cardRepository;
+
+    public CardService(CardRepository cardRepository) {
+        this.cardRepository = cardRepository;
+    }
 
     @Transactional
     public Card saveCard(Card card) {

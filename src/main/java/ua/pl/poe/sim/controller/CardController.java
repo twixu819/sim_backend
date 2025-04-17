@@ -1,6 +1,5 @@
 package ua.pl.poe.sim.controller;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,8 +12,11 @@ import java.util.List;
 @RestController
 public class CardController {
 
-    @Autowired
-    private CardService cardService;
+    private final CardService cardService;
+
+    public CardController(CardService cardService) {
+        this.cardService = cardService;
+    }
 
     @PostMapping("/cards")
     public Card createCard(@RequestBody Card card) {
@@ -39,7 +41,7 @@ public class CardController {
     }
 
     @GetMapping("/cards/search/exact/{phoneNumberExact}")
-    public Card getCardByCardNumber(@PathVariable("phoneNumberExact") String phoneNumberExact) {
+    public Card getCardByPhoneNumber(@PathVariable("phoneNumberExact") String phoneNumberExact) {
         return cardService.fetchCardByPhoneNumber(phoneNumberExact);
     }
 }

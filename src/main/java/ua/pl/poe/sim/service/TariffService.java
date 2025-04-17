@@ -1,6 +1,5 @@
 package ua.pl.poe.sim.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ua.pl.poe.sim.entity.Tariff;
@@ -11,8 +10,11 @@ import java.util.List;
 @Service
 public class TariffService {
 
-    @Autowired
-    private TariffRepository tariffRepository;
+    private final TariffRepository tariffRepository;
+
+    public TariffService(TariffRepository tariffRepository) {
+        this.tariffRepository = tariffRepository;
+    }
 
     @Transactional
     public Tariff saveTariff(Tariff tariff) {

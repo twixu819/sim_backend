@@ -5,6 +5,5 @@ import org.springframework.stereotype.Repository;
 import ua.pl.poe.sim.entity.dictionary.CardStatus;
 
 @Repository
-public interface CardStatusRepository extends JpaRepository<CardStatus, Integer>
-{
+public interface CardStatusRepository extends JpaRepository<CardStatus, Integer> {
 }
