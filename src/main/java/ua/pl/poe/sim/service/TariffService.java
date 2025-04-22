@@ -42,4 +42,8 @@ public class TariffService {
     public Tariff updateTariff(Tariff tariff, Integer id) {
         return null;
     }
+
+    public List<Tariff> fetchAllTariffs() {
+        return tariffRepository.findAll();
+    }
 }

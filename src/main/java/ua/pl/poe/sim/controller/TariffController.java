@@ -28,4 +28,9 @@ public class TariffController {
     public Tariff getTariffById(@PathVariable("id") Integer id) {
         return tariffService.fetchTariffById(id);
     }
+
+    @GetMapping("/tariffs")
+    public List<Tariff> getAllTariffs() {
+        return tariffService.fetchAllTariffs();
+    }
 }
