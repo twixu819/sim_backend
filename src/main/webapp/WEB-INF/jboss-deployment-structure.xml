@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<jboss-deployment-structure>
+<!--https://forum.camunda.io/t/create-global-module-in-wildfly-for-custom-library-using-java-delegate-classes/4198/2-->    
+  <deployment>
+    <dependencies>
+      <module name="org.postgresql" services="import" />
+    </dependencies>
+  </deployment>
+</jboss-deployment-structure>
+

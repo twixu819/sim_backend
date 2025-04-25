@@ -3,9 +3,12 @@ package ua.pl.poe.sim.service;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ua.pl.poe.sim.entity.Card;
+import ua.pl.poe.sim.entity.CardEmission;
+import ua.pl.poe.sim.repository.CardEmissionRepository;
 import ua.pl.poe.sim.repository.CardRepository;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -13,8 +16,11 @@ public class CardService {
 
     private final CardRepository cardRepository;
 
-    public CardService(CardRepository cardRepository) {
+    private final CardEmissionRepository cardEmissionRepository;
+
+    public CardService(CardRepository cardRepository, CardEmissionRepository cardEmissionRepository) {
         this.cardRepository = cardRepository;
+        this.cardEmissionRepository = cardEmissionRepository;
     }
 
     @Transactional
@@ -53,5 +59,27 @@ public class CardService {
     @Transactional
     public Card updateCard(Card card, Integer id) {
         return null;
+    }
+
+    @Transactional
+    public CardEmission emissionCard(CardEmission cardEmission) {
+        throw new UnsupportedOperationException("Not supported yet.");
+    }
+
+    @Transactional
+    public List<CardEmission> batchCardsEmission(List<CardEmission> batchOfCards) {
+        cardEmissionRepository.saveAll(batchOfCards);
+        List<Card> cardsForUpdate = new ArrayList<>();
+        batchOfCards.forEach(cardEmission -> {
+            Card card = cardEmission.getCard();
+            card.setIsReleased(true);
+            cardsForUpdate.add(card);
+        });
+        cardRepository.saveAll(cardsForUpdate);
+        return batchOfCards;
+    }
+
+    public List<Card> fetchUnreleasedCards() {
+        return cardRepository.findByIsReleased(false);
     }
 }

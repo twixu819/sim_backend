@@ -21,7 +21,7 @@ public class TariffController {
 
     @GetMapping("/tariffs/operators/{operator-id}")
     public List<Tariff> getTariffsByOperatorId(@PathVariable("operator-id") Integer operatorId) {
-        return tariffService.fetchTariffsByOperator(operatorId);
+        return tariffService.fetchTariffsByOperatorId(operatorId);
     }
 
     @GetMapping("/tariffs/{id}")

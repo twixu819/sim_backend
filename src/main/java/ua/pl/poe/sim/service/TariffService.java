@@ -25,7 +25,7 @@ public class TariffService {
         return tariffRepository.findAll();
     }
 
-    public List<Tariff> fetchTariffsByOperator(Integer id) {
+    public List<Tariff> fetchTariffsByOperatorId(Integer id) {
         return tariffRepository.findAllByOperatorId(id);
     }
 
