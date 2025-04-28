@@ -1,11 +1,14 @@
 package ua.pl.poe.sim.controller;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import ua.pl.poe.sim.dto.BatchCardsEmissionDTO;
 import ua.pl.poe.sim.entity.Card;
 import ua.pl.poe.sim.entity.CardEmission;
 import ua.pl.poe.sim.service.CardService;
+import ua.pl.poe.sim.service.reporting.EmissionIDocReport;
 
 import java.util.List;
 
@@ -14,6 +17,9 @@ import java.util.List;
 public class CardController {
 
     private final CardService cardService;
+
+    @Autowired
+    EmissionIDocReport emissionIDocReport;
 
     public CardController(CardService cardService) {
         this.cardService = cardService;
@@ -30,8 +36,9 @@ public class CardController {
     }
 
     @PostMapping("/cards/batch-emission")
-    public List<CardEmission> batchCardsEmission(@RequestBody List<CardEmission> batchOfCards) {
-        return cardService.batchCardsEmission(batchOfCards);
+    public BatchCardsEmissionDTO batchCardsEmission(@RequestBody List<CardEmission> batchOfCards) {
+        List<CardEmission> cardsEmission = cardService.batchCardsEmission(batchOfCards);
+        return emissionIDocReport.generateEmissionIDocReport();
     }
 
     @GetMapping("/cards")
@@ -59,6 +66,11 @@ public class CardController {
     @GetMapping("/cards/available")
     public List<Card> getUnreleasedCards() {
         return cardService.fetchUnreleasedCards();
+    }
+
+    @GetMapping("/cards/available/{operator-id}")
+    public List<Card> getUnreleasedCardsByOperatorId(@PathVariable("operator-id") Integer operatorId) {
+        return cardService.fetchUnreleasedCardsByOperator(operatorId);
     }
 }
 

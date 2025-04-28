@@ -82,4 +82,8 @@ public class CardService {
     public List<Card> fetchUnreleasedCards() {
         return cardRepository.findByIsReleased(false);
     }
+
+    public List<Card> fetchUnreleasedCardsByOperator(Integer operatorId) {
+        return cardRepository.findByIsReleasedAndOperatorId(false, operatorId);
+    }
 }

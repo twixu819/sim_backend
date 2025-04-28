@@ -16,4 +16,6 @@ public interface CardRepository extends JpaRepository<Card, Integer> {
     Card findByPhoneNumber(String phoneNumber);
 
     List<Card> findByIsReleased(boolean isReleased);
+
+    List<Card> findByIsReleasedAndOperatorId(boolean isReleased, Integer operatorId);
 }
