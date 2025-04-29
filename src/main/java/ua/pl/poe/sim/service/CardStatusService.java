@@ -19,5 +19,8 @@ public class CardStatusService {
         return cardStatusRepository.findAll();
     }
 
+    public CardStatus getCardStatus(Integer id) {
+        return cardStatusRepository.getReferenceById(id);
+    }
 
 }

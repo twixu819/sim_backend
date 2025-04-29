@@ -1,0 +1,91 @@
+package ua.pl.poe.sim;
+
+import com.fasterxml.jackson.databind.ObjectMapper;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.mock.web.MockHttpServletResponse;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.ResultActions;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import ua.pl.poe.sim.entity.Card;
+import ua.pl.poe.sim.entity.CardBlock;
+import ua.pl.poe.sim.entity.CardEmission;
+import ua.pl.poe.sim.service.CardService;
+import ua.pl.poe.sim.service.CostsGroupService;
+import ua.pl.poe.sim.service.FilialService;
+import ua.pl.poe.sim.service.reporting.EmissionIDocReport;
+
+import java.time.Instant;
+import java.time.LocalDate;
+import java.util.List;
+
+@SpringBootTest
+@AutoConfigureMockMvc
+public class CardTest {
+
+    @Autowired
+    ObjectMapper objectMapper;
+    Card card;
+    @Autowired
+    private MockMvc mockMvc;
+    @Autowired
+    private CardService cardService;
+    @Autowired
+    private FilialService filialService;
+    @Autowired
+    private CostsGroupService costsGroupService;
+    @Autowired
+    private EmissionIDocReport emissionIDocReport;
+
+    @BeforeEach
+    void init() throws Exception {
+        ResultActions perform = mockMvc.perform(MockMvcRequestBuilders.get("/cards/1"));
+        MockHttpServletResponse response = perform.andReturn().getResponse();
+        card = objectMapper.readValue(response.getContentAsString(), Card.class);
+
+    }
+
+    @Test
+    public void testBlockCard() throws Exception {
+        CardBlock block = new CardBlock();
+        block.setCard(card);
+        block.setBlockDate(LocalDate.now());
+        block.setUnblockDate(LocalDate.now().plusYears(1));
+        block.setBlockReason("Block reason");
+        block.setModifiedBy("user");
+        block.setModifiedDate(Instant.now());
+        cardService.blockCard(block);
+        System.out.println(block.getCard().getStatus().getStatusName());
+    }
+
+    @Test
+    public void testBatchEmission() throws Exception {
+        CardEmission emission = new CardEmission();
+        emission.setCard(card);
+        emission.setCardHolder("User");
+        emission.setFilial(filialService.fetchFilialById(108).orElse(null));
+        emission.setCostsGroup(costsGroupService.fetchCostsGroup(1).orElse(null));
+        emission.setIdocNumber("23-22134");
+        emission.setReleaseDate(LocalDate.now());
+        emission.setReturnDate(LocalDate.now().plusYears(1));
+        List<CardEmission> cards = List.of(emission);
+        cardService.batchCardsEmission(cards);
+    }
+
+    @Test
+    public void testIDocGeneration() throws Exception {
+        CardEmission emission = new CardEmission();
+        emission.setCard(card);
+        emission.setCardHolder("User");
+        emission.setFilial(filialService.fetchFilialById(108).orElse(null));
+        emission.setCostsGroup(costsGroupService.fetchCostsGroup(1).orElse(null));
+        emission.setIdocNumber("23-22134");
+        emission.setReleaseDate(LocalDate.now());
+        emission.setReturnDate(LocalDate.now().plusYears(1));
+        List<CardEmission> cards = List.of(emission);
+        emissionIDocReport.generateEmissionIDocReport(cards);
+    }
+}

@@ -1,6 +1,5 @@
 package ua.pl.poe.sim.entity;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -9,13 +8,12 @@ import ua.pl.poe.sim.entity.dictionary.CardStatus;
 import ua.pl.poe.sim.entity.dictionary.Operator;
 
 import java.net.InetAddress;
-import java.time.Instant;
 
 @Getter
 @Setter
 @Entity
 @Table(name = "card", schema = "dbo")
-public class Card {
+public class Card extends Auditable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @ColumnDefault("nextval('dbo.card_card_id_seq')")
@@ -28,16 +26,16 @@ public class Card {
     @Column(name = "card_number", nullable = false, length = Integer.MAX_VALUE)
     private String cardNumber;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false, cascade = CascadeType.MERGE)
     @JoinColumn(name = "operator_id", nullable = false)
     private Operator operator;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false, cascade = CascadeType.MERGE)
     @ColumnDefault("1")
     @JoinColumn(name = "status_id", nullable = false)
     private CardStatus status;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false, cascade = CascadeType.MERGE)
     @ColumnDefault("1")
     @JoinColumn(name = "tariff_id", nullable = false)
     private Tariff tariff;
@@ -66,15 +64,5 @@ public class Card {
 
     @Column(name = "puk2")
     private Integer puk2;
-
-    @ColumnDefault("USER")
-    @Column(name = "modified_by", nullable = false, length = Integer.MAX_VALUE)
-    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
-    private String modifiedBy;
-
-    @ColumnDefault("LOCALTIMESTAMP")
-    @Column(name = "modified_date", nullable = false)
-    @JsonProperty(access = JsonProperty.Access.WRITE_ONLY)
-    private Instant modifiedDate;
 
 }

@@ -5,6 +5,7 @@ import ua.pl.poe.sim.entity.dictionary.CostsGroup;
 import ua.pl.poe.sim.repository.CostsGroupRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class CostsGroupService {
@@ -17,5 +18,9 @@ public class CostsGroupService {
 
     public List<CostsGroup> fetchCostsGroupList() {
         return costsGroupRepository.findAll();
+    }
+
+    public Optional<CostsGroup> fetchCostsGroup(Integer id) {
+        return costsGroupRepository.findById(id);
     }
 }

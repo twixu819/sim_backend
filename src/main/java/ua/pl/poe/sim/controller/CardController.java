@@ -2,9 +2,9 @@ package ua.pl.poe.sim.controller;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import ua.pl.poe.sim.dto.BatchCardsEmissionDTO;
+import org.springframework.web.server.ResponseStatusException;
+import ua.pl.poe.sim.dto.BatchCardsEmissionResponseDTO;
 import ua.pl.poe.sim.entity.Card;
 import ua.pl.poe.sim.entity.CardEmission;
 import ua.pl.poe.sim.service.CardService;
@@ -26,6 +26,7 @@ public class CardController {
     }
 
     @PostMapping("/cards")
+    @ResponseStatus(HttpStatus.CREATED)
     public Card createCard(@RequestBody Card card) {
         return cardService.saveCard(card);
     }
@@ -36,21 +37,19 @@ public class CardController {
     }
 
     @PostMapping("/cards/batch-emission")
-    public BatchCardsEmissionDTO batchCardsEmission(@RequestBody List<CardEmission> batchOfCards) {
+    public BatchCardsEmissionResponseDTO batchCardsEmission(@RequestBody List<CardEmission> batchOfCards) {
         List<CardEmission> cardsEmission = cardService.batchCardsEmission(batchOfCards);
-        return emissionIDocReport.generateEmissionIDocReport();
+        return emissionIDocReport.generateEmissionIDocReport(cardsEmission);
     }
 
     @GetMapping("/cards")
-    public ResponseEntity<List<Card>> getAllCards() {
-        var cards = cardService.fetchCardsList();
-        if (cards.isEmpty()) return new ResponseEntity<>(HttpStatus.NO_CONTENT);
-        return new ResponseEntity<>(cards, HttpStatus.OK);
+    public List<Card> getAllCards() {
+        return cardService.fetchCardsList();
     }
 
     @GetMapping("/cards/{cardId}")
     public Card getCardById(@PathVariable("cardId") Integer cardId) {
-        return cardService.fetchCardById(cardId);
+        return cardService.fetchCardById(cardId).orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND));
     }
 
     @GetMapping("/cards/search/fuzzy/{phoneNumberPattern}")

@@ -5,6 +5,7 @@ import ua.pl.poe.sim.entity.dictionary.Filial;
 import ua.pl.poe.sim.repository.FilialRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class FilialService {
@@ -17,6 +18,10 @@ public class FilialService {
 
     public List<Filial> fetchAllFilials() {
         return filialRepository.findAll();
+    }
+
+    public Optional<Filial> fetchFilialById(Integer id) {
+        return filialRepository.findById(id);
     }
 
 }

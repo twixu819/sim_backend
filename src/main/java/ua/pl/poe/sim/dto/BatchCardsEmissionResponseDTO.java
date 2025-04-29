@@ -3,7 +3,7 @@ package ua.pl.poe.sim.dto;
 import lombok.Data;
 
 @Data
-public class BatchCardsEmissionDTO {
+public class BatchCardsEmissionResponseDTO {
     String message;
     String reportURL;
 }

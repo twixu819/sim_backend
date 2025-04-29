@@ -1,15 +1,19 @@
 package ua.pl.poe.sim.service;
 
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ua.pl.poe.sim.entity.Card;
+import ua.pl.poe.sim.entity.CardBlock;
 import ua.pl.poe.sim.entity.CardEmission;
+import ua.pl.poe.sim.repository.CardBlockRepository;
 import ua.pl.poe.sim.repository.CardEmissionRepository;
 import ua.pl.poe.sim.repository.CardRepository;
 
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class CardService {
@@ -18,9 +22,15 @@ public class CardService {
 
     private final CardEmissionRepository cardEmissionRepository;
 
-    public CardService(CardRepository cardRepository, CardEmissionRepository cardEmissionRepository) {
+    private final CardBlockRepository cardBlockRepository;
+
+    @Autowired
+    CardStatusService cardStatusService;
+
+    public CardService(CardRepository cardRepository, CardEmissionRepository cardEmissionRepository, CardBlockRepository cardBlockRepository) {
         this.cardRepository = cardRepository;
         this.cardEmissionRepository = cardEmissionRepository;
+        this.cardBlockRepository = cardBlockRepository;
     }
 
     @Transactional
@@ -35,8 +45,8 @@ public class CardService {
         return cardRepository.findAll();
     }
 
-    public Card fetchCardById(Integer id) {
-        return cardRepository.findById(id).orElse(null);
+    public Optional<Card> fetchCardById(Integer id) {
+        return cardRepository.findById(id);
     }
 
     public List<Card> fetchCardByPhoneNumberPattern(String phoneNumber) {
@@ -58,7 +68,7 @@ public class CardService {
 
     @Transactional
     public Card updateCard(Card card, Integer id) {
-        return null;
+        throw new UnsupportedOperationException("Not supported yet.");
     }
 
     @Transactional
@@ -85,5 +95,15 @@ public class CardService {
 
     public List<Card> fetchUnreleasedCardsByOperator(Integer operatorId) {
         return cardRepository.findByIsReleasedAndOperatorId(false, operatorId);
+    }
+
+    @Transactional
+    public CardBlock blockCard(CardBlock cardBlock) {
+        cardBlockRepository.save(cardBlock);
+        cardRepository.findById(cardBlock.getCard().getId()).ifPresent(card -> {
+            card.setStatus(cardStatusService.getCardStatus(5));
+            cardRepository.save(card);
+        });
+        return cardBlock;
     }
 }

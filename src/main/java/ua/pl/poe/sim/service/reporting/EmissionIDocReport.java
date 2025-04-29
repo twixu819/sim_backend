@@ -8,7 +8,7 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-import ua.pl.poe.sim.dto.BatchCardsEmissionDTO;
+import ua.pl.poe.sim.dto.BatchCardsEmissionResponseDTO;
 import ua.pl.poe.sim.entity.Card;
 import ua.pl.poe.sim.entity.CardEmission;
 import ua.pl.poe.sim.entity.dictionary.Operator;
@@ -17,34 +17,32 @@ import ua.pl.poe.sim.service.OperatorService;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
+import java.net.InetAddress;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
-import java.util.List;
-import java.util.Map;
-import java.util.Objects;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
 public class EmissionIDocReport {
 
     final OperatorService operatorService;
+
     List<CardEmission> cardsEmission;
     List<String> headerValues = List.of("ICC", "MSISDN", "IP", "APN");
-    BatchCardsEmissionDTO batchCardsEmissionDTO;
+    InetAddress stubForNullAddress = InetAddress.getLoopbackAddress();
     Map<Operator, Long> countByOperator;
     @Value("${jboss.server.data.dir}")
     private String jbossServerDataDir;
 
 
-    public EmissionIDocReport(OperatorService operatorService, List<CardEmission> cardsEmission) {
+    public EmissionIDocReport(OperatorService operatorService) {
         this.operatorService = operatorService;
-        this.cardsEmission = cardsEmission;
-        this.batchCardsEmissionDTO = new BatchCardsEmissionDTO();
-        countByOperator = countByOperator();
     }
 
-    public BatchCardsEmissionDTO generateEmissionIDocReport() {
+    public BatchCardsEmissionResponseDTO generateEmissionIDocReport(List<CardEmission> cardsEmission) {
+        this.cardsEmission = cardsEmission;
+        countByOperator = countByOperator();
         String baseUrl = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
         List<Operator> operators = operatorService.fetchAllOperators();
         String reportName = generateFileName();
@@ -58,6 +56,7 @@ public class EmissionIDocReport {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
+        BatchCardsEmissionResponseDTO batchCardsEmissionDTO = new BatchCardsEmissionResponseDTO();
         batchCardsEmissionDTO.setMessage(getResponseMessage());
         batchCardsEmissionDTO.setReportURL(baseUrl + "/report/" + reportName);
         return batchCardsEmissionDTO;
@@ -81,8 +80,8 @@ public class EmissionIDocReport {
                 Row row = sheet.createRow(i + 1); // header has 0 position
                 row.createCell(0).setCellValue(cards.get(i).getCardNumber());
                 row.createCell(1).setCellValue(cards.get(i).getPhoneNumber());
-                row.createCell(2).setCellValue(cards.get(i).getIpAddress().getHostAddress());
-                row.createCell(3).setCellValue(cards.get(i).getApnName());
+                row.createCell(2).setCellValue(Optional.ofNullable(cards.get(i).getIpAddress()).orElse(stubForNullAddress).getHostAddress());
+                row.createCell(3).setCellValue(Optional.ofNullable(cards.get(i).getApnName()).orElse("n/a"));
             }
         }
     }
