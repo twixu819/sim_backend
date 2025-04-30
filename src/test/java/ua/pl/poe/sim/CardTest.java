@@ -10,6 +10,7 @@ import org.springframework.mock.web.MockHttpServletResponse;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import ua.pl.poe.sim.dto.BatchCardsEmissionResponseDTO;
 import ua.pl.poe.sim.entity.Card;
 import ua.pl.poe.sim.entity.CardBlock;
 import ua.pl.poe.sim.entity.CardEmission;
@@ -58,7 +59,6 @@ public class CardTest {
         block.setModifiedBy("user");
         block.setModifiedDate(Instant.now());
         cardService.blockCard(block);
-        System.out.println(block.getCard().getStatus().getStatusName());
     }
 
     @Test
@@ -86,6 +86,6 @@ public class CardTest {
         emission.setReleaseDate(LocalDate.now());
         emission.setReturnDate(LocalDate.now().plusYears(1));
         List<CardEmission> cards = List.of(emission);
-        emissionIDocReport.generateEmissionIDocReport(cards);
+        BatchCardsEmissionResponseDTO batchCardsEmissionResponseDTO = emissionIDocReport.generateEmissionIDocReport(cards);
     }
 }

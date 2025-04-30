@@ -6,11 +6,11 @@ import org.springframework.transaction.annotation.Transactional;
 import ua.pl.poe.sim.entity.Card;
 import ua.pl.poe.sim.entity.CardBlock;
 import ua.pl.poe.sim.entity.CardEmission;
+import ua.pl.poe.sim.exceptions.ResourceNotFoundException;
 import ua.pl.poe.sim.repository.CardBlockRepository;
 import ua.pl.poe.sim.repository.CardEmissionRepository;
 import ua.pl.poe.sim.repository.CardRepository;
 
-import java.time.Instant;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
@@ -35,9 +35,6 @@ public class CardService {
 
     @Transactional
     public Card saveCard(Card card) {
-        // TODO: Add real user name from auth data. Annotate fields with standard auditing annotations
-        card.setModifiedBy("default");
-        card.setModifiedDate(Instant.now());
         return cardRepository.save(card);
     }
 
@@ -45,12 +42,12 @@ public class CardService {
         return cardRepository.findAll();
     }
 
-    public Optional<Card> fetchCardById(Integer id) {
-        return cardRepository.findById(id);
+    public Card fetchCardById(Integer id) {
+        return cardRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException(String.format("Card with ID %d not found", id)));
     }
 
-    public List<Card> fetchCardByPhoneNumberPattern(String phoneNumber) {
-        return cardRepository.findAllByPhoneNumberContaining(phoneNumber.trim());
+    public List<Card> fetchCardByPhoneNumberPattern(String phoneNumberPattern) {
+        return cardRepository.findAllByPhoneNumberContaining(phoneNumberPattern.trim()).orElseThrow(() -> new ResourceNotFoundException(String.format("Card with number %s not found", phoneNumberPattern)));
     }
 
     public Card fetchCardByCardNumber(String cardNumber) {
@@ -58,17 +55,12 @@ public class CardService {
     }
 
     public Card fetchCardByPhoneNumber(String phoneNumber) {
-        return cardRepository.findByPhoneNumber(phoneNumber);
+        return cardRepository.findByPhoneNumber(phoneNumber).orElseThrow(() -> new ResourceNotFoundException(String.format("Card with number %s not found", phoneNumber)));
     }
 
     @Transactional
     public void deleteCardById(Integer id) {
         cardRepository.deleteById(id);
-    }
-
-    @Transactional
-    public Card updateCard(Card card, Integer id) {
-        throw new UnsupportedOperationException("Not supported yet.");
     }
 
     @Transactional
@@ -105,5 +97,15 @@ public class CardService {
             cardRepository.save(card);
         });
         return cardBlock;
+    }
+
+    @Transactional
+    public Card updateCard(Card card) {
+        Optional<Card> existingCard = cardRepository.findById(card.getId());
+        Card updatedCard = card;
+        if (existingCard.isPresent()) {
+            updatedCard = cardRepository.save(card);
+        }
+        return updatedCard;
     }
 }

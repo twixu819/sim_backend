@@ -26,12 +26,11 @@ import java.util.stream.Collectors;
 @Service
 public class EmissionIDocReport {
 
-    final OperatorService operatorService;
-
-    List<CardEmission> cardsEmission;
-    List<String> headerValues = List.of("ICC", "MSISDN", "IP", "APN");
-    InetAddress stubForNullAddress = InetAddress.getLoopbackAddress();
-    Map<Operator, Long> countByOperator;
+    private final OperatorService operatorService;
+    private final List<String> headerValues = List.of("ICC", "MSISDN", "IP", "APN");
+    private final InetAddress stubForNullAddress = InetAddress.getLoopbackAddress();
+    private List<CardEmission> cardsEmission;
+    private Map<Operator, Long> countByOperator;
     @Value("${jboss.server.data.dir}")
     private String jbossServerDataDir;
 
@@ -56,10 +55,7 @@ public class EmissionIDocReport {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-        BatchCardsEmissionResponseDTO batchCardsEmissionDTO = new BatchCardsEmissionResponseDTO();
-        batchCardsEmissionDTO.setMessage(getResponseMessage());
-        batchCardsEmissionDTO.setReportURL(baseUrl + "/report/" + reportName);
-        return batchCardsEmissionDTO;
+        return BatchCardsEmissionResponseDTO.builder().message(getResponseMessage()).reportURL(baseUrl + "/report/" + reportName).build();
     }
 
     private List<Card> filterCardsByOperator(Integer operatorId) {

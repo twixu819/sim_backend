@@ -5,15 +5,16 @@ import org.springframework.stereotype.Repository;
 import ua.pl.poe.sim.entity.Card;
 
 import java.util.List;
+import java.util.Optional;
 
 @Repository
 public interface CardRepository extends JpaRepository<Card, Integer> {
 
     Card findByCardNumber(String cardNumber);
 
-    List<Card> findAllByPhoneNumberContaining(String phoneNumber);
+    Optional<List<Card>> findAllByPhoneNumberContaining(String phoneNumber);
 
-    Card findByPhoneNumber(String phoneNumber);
+    Optional<Card> findByPhoneNumber(String phoneNumber);
 
     List<Card> findByIsReleased(boolean isReleased);
 
