@@ -3,6 +3,7 @@ package ua.pl.poe.sim.service;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ua.pl.poe.sim.entity.Tariff;
+import ua.pl.poe.sim.exceptions.ResourceNotFoundException;
 import ua.pl.poe.sim.repository.TariffRepository;
 
 import java.util.List;
@@ -30,7 +31,7 @@ public class TariffService {
     }
 
     public Tariff fetchTariffById(Integer id) {
-        return tariffRepository.findById(id).orElse(null);
+        return tariffRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException(String.format("Tariff with ID %d not found", id)));
     }
 
     @Transactional

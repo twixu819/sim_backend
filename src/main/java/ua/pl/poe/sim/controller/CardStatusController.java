@@ -1,5 +1,6 @@
 package ua.pl.poe.sim.controller;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 import ua.pl.poe.sim.entity.dictionary.CardStatus;
@@ -17,7 +18,7 @@ public class CardStatusController {
     }
 
     @GetMapping("/card-statuses")
-    public List<CardStatus> getAllCardStatuses() {
-        return cardStatusService.fetchCardStatusesList();
+    public ResponseEntity<List<CardStatus>> getAllCardStatuses() {
+        return ResponseEntity.ok(cardStatusService.fetchCardStatusesList());
     }
 }

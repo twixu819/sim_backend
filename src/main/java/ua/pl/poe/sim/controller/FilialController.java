@@ -1,5 +1,6 @@
 package ua.pl.poe.sim.controller;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -19,7 +20,7 @@ public class FilialController {
     }
 
     @GetMapping("/filials")
-    public List<Filial> getAllFilials() {
-        return filialService.fetchAllFilials();
+    public ResponseEntity<List<Filial>> getAllFilials() {
+        return ResponseEntity.ok(filialService.fetchAllFilials());
     }
 }

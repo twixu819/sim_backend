@@ -1,6 +1,5 @@
 package ua.pl.poe.sim.controller;
 
-import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,8 +21,10 @@ public class CostsGroupController {
 
     @GetMapping("/costs-groups")
     public ResponseEntity<List<CostsGroup>> getAllCostsGroups() {
-        var costsGroups = costsGroupService.fetchCostsGroupList();
-        if (costsGroups.isEmpty()) return new ResponseEntity<>(HttpStatus.NO_CONTENT);
-        return new ResponseEntity<>(costsGroups, HttpStatus.OK);
+        List<CostsGroup> costsGroups = costsGroupService.fetchCostsGroupList();
+        if (costsGroups.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(costsGroups);
     }
 }

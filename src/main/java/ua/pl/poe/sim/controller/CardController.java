@@ -56,13 +56,13 @@ public class CardController {
         return ResponseEntity.ok(cards);
     }
 
-    @GetMapping("/cards/{cardId}")
-    public ResponseEntity<Card> getCardById(@PathVariable("cardId") Integer cardId) {
+    @GetMapping("/cards/{card-id}")
+    public ResponseEntity<Card> getCardById(@PathVariable("card-id") Integer cardId) {
         return ResponseEntity.ok(cardService.fetchCardById(cardId));
     }
 
-    @GetMapping("/cards/search/fuzzy/{phoneNumberPattern}")
-    public ResponseEntity<List<Card>> getCardsByPhoneNumberPattern(@PathVariable("phoneNumberPattern") String phoneNumberPattern) {
+    @GetMapping("/cards/search/fuzzy/{phone-number-pattern}")
+    public ResponseEntity<List<Card>> getCardsByPhoneNumberPattern(@PathVariable("phone-number-pattern") String phoneNumberPattern) {
         List<Card> cards = cardService.fetchCardByPhoneNumberPattern(phoneNumberPattern);
         if (cards.isEmpty()) {
             return ResponseEntity.noContent().build();
@@ -70,8 +70,8 @@ public class CardController {
         return ResponseEntity.ok(cards);
     }
 
-    @GetMapping("/cards/search/exact/{phoneNumberExact}")
-    public ResponseEntity<Card> getCardByPhoneNumber(@PathVariable("phoneNumberExact") String phoneNumberExact) {
+    @GetMapping("/cards/search/exact/{phone-number-exact}")
+    public ResponseEntity<Card> getCardByPhoneNumber(@PathVariable("phone-number-exact") String phoneNumberExact) {
         return ResponseEntity.ok(cardService.fetchCardByPhoneNumber(phoneNumberExact));
     }
 

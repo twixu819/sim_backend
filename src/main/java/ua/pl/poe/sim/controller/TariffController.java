@@ -1,5 +1,6 @@
 package ua.pl.poe.sim.controller;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -20,17 +21,17 @@ public class TariffController {
     }
 
     @GetMapping("/tariffs/operators/{operator-id}")
-    public List<Tariff> getTariffsByOperatorId(@PathVariable("operator-id") Integer operatorId) {
-        return tariffService.fetchTariffsByOperatorId(operatorId);
+    public ResponseEntity<List<Tariff>> getTariffsByOperatorId(@PathVariable("operator-id") Integer operatorId) {
+        return ResponseEntity.ok(tariffService.fetchTariffsByOperatorId(operatorId));
     }
 
     @GetMapping("/tariffs/{id}")
-    public Tariff getTariffById(@PathVariable("id") Integer id) {
-        return tariffService.fetchTariffById(id);
+    public ResponseEntity<Tariff> getTariffById(@PathVariable("id") Integer id) {
+        return ResponseEntity.ok(tariffService.fetchTariffById(id));
     }
 
     @GetMapping("/tariffs")
-    public List<Tariff> getAllTariffs() {
-        return tariffService.fetchAllTariffs();
+    public ResponseEntity<List<Tariff>> getAllTariffs() {
+        return ResponseEntity.ok(tariffService.fetchAllTariffs());
     }
 }
