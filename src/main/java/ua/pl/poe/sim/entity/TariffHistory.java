@@ -1,8 +1,7 @@
 package ua.pl.poe.sim.entity;
 
 import jakarta.persistence.*;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 import org.hibernate.annotations.ColumnDefault;
 
 import java.math.BigDecimal;
@@ -12,6 +11,9 @@ import java.time.LocalDate;
 @Setter
 @Entity
 @Table(name = "tariff_history", schema = "dbo")
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class TariffHistory extends Auditable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

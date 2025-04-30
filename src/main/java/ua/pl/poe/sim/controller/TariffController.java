@@ -1,10 +1,8 @@
 package ua.pl.poe.sim.controller;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.CrossOrigin;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import ua.pl.poe.sim.entity.Tariff;
 import ua.pl.poe.sim.service.TariffService;
 
@@ -18,6 +16,21 @@ public class TariffController {
 
     public TariffController(TariffService tariffService) {
         this.tariffService = tariffService;
+    }
+
+    @PostMapping("/tariffs")
+    public ResponseEntity<Tariff> createTariff(@RequestBody Tariff tariff) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(tariffService.saveTariff(tariff));
+    }
+
+    @PutMapping("tariffs")
+    public ResponseEntity<Tariff> updateTariff(@RequestBody Tariff tariff) {
+        return ResponseEntity.ok(tariffService.updateTariff(tariff));
+    }
+
+    @PatchMapping("/tariffs/price")
+    public ResponseEntity<Tariff> changeTariffPrice(@RequestBody Tariff tariff) {
+        return ResponseEntity.ok(tariffService.changeTariffPrice(tariff));
     }
 
     @GetMapping("/tariffs/operators/{operator-id}")
