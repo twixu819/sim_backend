@@ -2,6 +2,7 @@ package ua.pl.poe.sim.service;
 
 import org.springframework.stereotype.Service;
 import ua.pl.poe.sim.entity.dictionary.CardStatus;
+import ua.pl.poe.sim.exceptions.ResourceNotFoundException;
 import ua.pl.poe.sim.repository.CardStatusRepository;
 
 import java.util.List;
@@ -19,8 +20,8 @@ public class CardStatusService {
         return cardStatusRepository.findAll();
     }
 
-    public CardStatus getCardStatus(Integer id) {
-        return cardStatusRepository.getReferenceById(id);
+    public CardStatus fetchCardStatusById(Integer id) {
+        return cardStatusRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException(String.format("Status with ID %d not found", id)));
     }
 
 }

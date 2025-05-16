@@ -1,10 +1,12 @@
 package ua.pl.poe.sim.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ua.pl.poe.sim.dto.BatchCardsEmissionResponseDTO;
+import ua.pl.poe.sim.dto.CardDTO;
 import ua.pl.poe.sim.entity.Card;
 import ua.pl.poe.sim.entity.CardBlock;
 import ua.pl.poe.sim.entity.CardEmission;
@@ -13,7 +15,7 @@ import ua.pl.poe.sim.service.reporting.EmissionIDocReport;
 
 import java.util.List;
 
-@CrossOrigin(origins = "http://localhost:4200")
+@CrossOrigin
 @RestController
 public class CardController {
 
@@ -26,27 +28,32 @@ public class CardController {
         this.cardService = cardService;
     }
 
+    @Operation(summary = "Занесення нової картки в систему")
     @PostMapping("/cards")
-    public ResponseEntity<Card> createCard(@RequestBody Card card) {
-        return ResponseEntity.status(HttpStatus.CREATED).body(cardService.saveCard(card));
+    public ResponseEntity<Card> createCard(@RequestBody CardDTO cardDTO) {
+        return ResponseEntity.status(HttpStatus.CREATED).body(cardService.saveCard(cardDTO));
     }
 
+    @Operation(summary = "Редагування існуючої картки")
     @PutMapping("/cards")
-    public ResponseEntity<Card> updateCard(@RequestBody Card card) {
-        return ResponseEntity.ok(cardService.updateCard(card));
+    public ResponseEntity<Card> updateCard(@RequestBody CardDTO cardDTO) {
+        return ResponseEntity.ok(cardService.updateCard(cardDTO));
     }
 
+    @Operation(summary = "Передача картки з бази до філії")
     @PostMapping("/cards/emission")
     public ResponseEntity<CardEmission> emissionCard(@RequestBody CardEmission cardEmission) {
         return ResponseEntity.ok(cardService.emissionCard(cardEmission));
     }
 
+    @Operation(summary = "Пакетна передача карток з бази до філії")
     @PostMapping("/cards/batch-emission")
     public ResponseEntity<BatchCardsEmissionResponseDTO> batchCardsEmission(@RequestBody List<CardEmission> batchOfCards) {
         List<CardEmission> cardsEmission = cardService.batchCardsEmission(batchOfCards);
         return ResponseEntity.ok(emissionIDocReport.generateEmissionIDocReport(cardsEmission));
     }
 
+    @Operation(summary = "Масив усіх карток")
     @GetMapping("/cards")
     public ResponseEntity<List<Card>> getAllCards() {
         List<Card> cards = cardService.fetchCardsList();
@@ -56,11 +63,13 @@ public class CardController {
         return ResponseEntity.ok(cards);
     }
 
+    @Operation(summary = "Інформація по картці за первинним ключем")
     @GetMapping("/cards/{card-id}")
     public ResponseEntity<Card> getCardById(@PathVariable("card-id") Integer cardId) {
         return ResponseEntity.ok(cardService.fetchCardById(cardId));
     }
 
+    @Operation(summary = "Пошук карток за шаблоном номеру телефону")
     @GetMapping("/cards/search/fuzzy/{phone-number-pattern}")
     public ResponseEntity<List<Card>> getCardsByPhoneNumberPattern(@PathVariable("phone-number-pattern") String phoneNumberPattern) {
         List<Card> cards = cardService.fetchCardByPhoneNumberPattern(phoneNumberPattern);
@@ -70,11 +79,13 @@ public class CardController {
         return ResponseEntity.ok(cards);
     }
 
+    @Operation(summary = "Пошук картки за повним номером")
     @GetMapping("/cards/search/exact/{phone-number-exact}")
     public ResponseEntity<Card> getCardByPhoneNumber(@PathVariable("phone-number-exact") String phoneNumberExact) {
         return ResponseEntity.ok(cardService.fetchCardByPhoneNumber(phoneNumberExact));
     }
 
+    @Operation(summary = "Масив усіх карток доступних до видачі на філії")
     @GetMapping("/cards/available")
     public ResponseEntity<List<Card>> getUnreleasedCards() {
         List<Card> cards = cardService.fetchUnreleasedCards();
@@ -84,6 +95,7 @@ public class CardController {
         return ResponseEntity.ok(cards);
     }
 
+    @Operation(summary = "Масив усіх карток доступних до видачі на філії по ідентифікатору оператора")
     @GetMapping("/cards/available/{operator-id}")
     public ResponseEntity<List<Card>> getUnreleasedCardsByOperatorId(@PathVariable("operator-id") Integer operatorId) {
         List<Card> cards = cardService.fetchUnreleasedCardsByOperator(operatorId);
@@ -93,6 +105,7 @@ public class CardController {
         return ResponseEntity.ok(cards);
     }
 
+    @Operation(summary = "Блокування картки")
     @PostMapping("/cards/block")
     public ResponseEntity<CardBlock> blockCard(@RequestBody CardBlock cardBlock) {
         return ResponseEntity.ok(cardService.blockCard(cardBlock));

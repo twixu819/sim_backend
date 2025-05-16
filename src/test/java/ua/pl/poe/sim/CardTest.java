@@ -3,6 +3,8 @@ package ua.pl.poe.sim;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.modelmapper.ModelMapper;
+import org.modelmapper.convention.MatchingStrategies;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -11,12 +13,11 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import ua.pl.poe.sim.dto.BatchCardsEmissionResponseDTO;
+import ua.pl.poe.sim.dto.CardDTO;
 import ua.pl.poe.sim.entity.Card;
 import ua.pl.poe.sim.entity.CardBlock;
 import ua.pl.poe.sim.entity.CardEmission;
-import ua.pl.poe.sim.service.CardService;
-import ua.pl.poe.sim.service.CostsGroupService;
-import ua.pl.poe.sim.service.FilialService;
+import ua.pl.poe.sim.service.*;
 import ua.pl.poe.sim.service.reporting.EmissionIDocReport;
 
 import java.time.Instant;
@@ -29,7 +30,6 @@ public class CardTest {
 
     @Autowired
     ObjectMapper objectMapper;
-    Card card;
     @Autowired
     private MockMvc mockMvc;
     @Autowired
@@ -40,6 +40,17 @@ public class CardTest {
     private CostsGroupService costsGroupService;
     @Autowired
     private EmissionIDocReport emissionIDocReport;
+    @Autowired
+    private ModelMapper modelMapper;
+    @Autowired
+    private CardStatusService statusService;
+    @Autowired
+    private OperatorService operatorService;
+    @Autowired
+    private TariffService tariffService;
+
+
+    Card card;
 
     @BeforeEach
     void init() throws Exception {
@@ -87,5 +98,18 @@ public class CardTest {
         emission.setReturnDate(LocalDate.now().plusYears(1));
         List<CardEmission> cards = List.of(emission);
         BatchCardsEmissionResponseDTO batchCardsEmissionResponseDTO = emissionIDocReport.generateEmissionIDocReport(cards);
+    }
+
+    @Test
+    public void testCardEntityToDtoMapping() throws Exception {
+        CardDTO cardDTO = modelMapper.map(card, CardDTO.class);
+        System.out.println(cardDTO.toString());
+        modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
+        Card mappedCard = modelMapper.map(cardDTO, Card.class);
+        mappedCard.setId(cardDTO.getCardId());
+        mappedCard.setStatus(statusService.fetchCardStatusById(cardDTO.getCardStatusId()));
+        mappedCard.setOperator(operatorService.fetchOperatorById(cardDTO.getOperatorId()).orElse(null));
+        mappedCard.setTariff(tariffService.fetchTariffById(cardDTO.getTariffId()));
+        System.out.println(mappedCard);
     }
 }

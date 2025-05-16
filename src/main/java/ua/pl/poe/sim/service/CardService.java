@@ -1,8 +1,11 @@
 package ua.pl.poe.sim.service;
 
+import org.modelmapper.ModelMapper;
+import org.modelmapper.convention.MatchingStrategies;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ua.pl.poe.sim.dto.CardDTO;
 import ua.pl.poe.sim.entity.Card;
 import ua.pl.poe.sim.entity.CardBlock;
 import ua.pl.poe.sim.entity.CardEmission;
@@ -13,7 +16,6 @@ import ua.pl.poe.sim.repository.CardRepository;
 
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class CardService {
@@ -23,9 +25,14 @@ public class CardService {
     private final CardEmissionRepository cardEmissionRepository;
 
     private final CardBlockRepository cardBlockRepository;
-
     @Autowired
-    CardStatusService cardStatusService;
+    ModelMapper modelMapper;
+    @Autowired
+    private CardStatusService cardStatusService;
+    @Autowired
+    private OperatorService operatorService;
+    @Autowired
+    private TariffService tariffService;
 
     public CardService(CardRepository cardRepository, CardEmissionRepository cardEmissionRepository, CardBlockRepository cardBlockRepository) {
         this.cardRepository = cardRepository;
@@ -34,7 +41,14 @@ public class CardService {
     }
 
     @Transactional
-    public Card saveCard(Card card) {
+    public Card saveCard(CardDTO cardDTO) {
+        modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
+        Card card = modelMapper.map(cardDTO, Card.class);
+        card.setStatus(cardStatusService.fetchCardStatusById(1));
+        card.setOperator(operatorService.fetchOperatorById(cardDTO.getOperatorId()).orElse(null));
+        card.setTariff(tariffService.fetchTariffById(cardDTO.getTariffId()));
+        card.setIsReleased(false);
+
         return cardRepository.save(card);
     }
 
@@ -93,19 +107,30 @@ public class CardService {
     public CardBlock blockCard(CardBlock cardBlock) {
         cardBlockRepository.save(cardBlock);
         cardRepository.findById(cardBlock.getCard().getId()).ifPresent(card -> {
-            card.setStatus(cardStatusService.getCardStatus(5));
+            card.setStatus(cardStatusService.fetchCardStatusById(5));
             cardRepository.save(card);
         });
         return cardBlock;
     }
 
+    // TODO: Refactoring!!!
     @Transactional
-    public Card updateCard(Card card) {
-        Optional<Card> existingCard = cardRepository.findById(card.getId());
-        Card updatedCard = card;
-        if (existingCard.isPresent()) {
-            updatedCard = cardRepository.save(card);
-        }
-        return updatedCard;
+    public Card updateCard(CardDTO cardDTO) {
+        Card existingCard = cardRepository.findById(cardDTO.getCardId()).orElseThrow(() -> new ResourceNotFoundException(String.format("Card with ID %d not found", cardDTO.getCardId())));
+        existingCard.setStatus(cardStatusService.fetchCardStatusById(cardDTO.getCardStatusId()));
+        existingCard.setOperator(operatorService.fetchOperatorById(cardDTO.getOperatorId()).orElse(null));
+        existingCard.setTariff(tariffService.fetchTariffById(cardDTO.getTariffId()));
+        existingCard.setCardNumber(cardDTO.getCardNumber());
+        existingCard.setIsReleased(cardDTO.getIsReleased());
+        existingCard.setIpAddress(cardDTO.getIpAddress());
+        existingCard.setApnName(cardDTO.getApnName());
+        existingCard.setPin(cardDTO.getPin());
+        existingCard.setPuk(cardDTO.getPuk());
+        existingCard.setPin2(cardDTO.getPin2());
+        existingCard.setPuk2(cardDTO.getPuk2());
+
+        return cardRepository.save(existingCard);
+
+
     }
 }

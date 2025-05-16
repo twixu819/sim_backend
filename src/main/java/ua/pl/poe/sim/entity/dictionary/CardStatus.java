@@ -1,5 +1,6 @@
 package ua.pl.poe.sim.entity.dictionary;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -9,6 +10,7 @@ import org.hibernate.annotations.ColumnDefault;
 @Setter
 @Entity
 @Table(name = "card_status", schema = "dictionary")
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class CardStatus {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

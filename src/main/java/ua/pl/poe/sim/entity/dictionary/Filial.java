@@ -1,5 +1,6 @@
 package ua.pl.poe.sim.entity.dictionary;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -8,6 +9,7 @@ import lombok.Setter;
 @Setter
 @Entity
 @Table(name = "filial", schema = "dictionary")
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Filial {
     @Id
     @Column(name = "filial_id", nullable = false)

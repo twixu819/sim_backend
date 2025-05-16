@@ -17,7 +17,6 @@ import ua.pl.poe.sim.service.OperatorService;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStream;
-import java.net.InetAddress;
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
@@ -28,7 +27,6 @@ public class EmissionIDocReport {
 
     private final OperatorService operatorService;
     private final List<String> headerValues = List.of("ICC", "MSISDN", "IP", "APN");
-    private final InetAddress stubForNullAddress = InetAddress.getLoopbackAddress();
     private List<CardEmission> cardsEmission;
     private Map<Operator, Long> countByOperator;
     @Value("${jboss.server.data.dir}")
@@ -59,9 +57,7 @@ public class EmissionIDocReport {
     }
 
     private List<Card> filterCardsByOperator(Integer operatorId) {
-        return cardsEmission.stream().map(CardEmission::getCard).filter(card -> {
-            return Objects.equals(card.getOperator().getId(), operatorId);
-        }).toList();
+        return cardsEmission.stream().map(CardEmission::getCard).filter(card -> Objects.equals(card.getOperator().getId(), operatorId)).toList();
     }
 
     private void createReportSheet(Workbook workbook, Operator operator) {
@@ -76,7 +72,7 @@ public class EmissionIDocReport {
                 Row row = sheet.createRow(i + 1); // header has 0 position
                 row.createCell(0).setCellValue(cards.get(i).getCardNumber());
                 row.createCell(1).setCellValue(cards.get(i).getPhoneNumber());
-                row.createCell(2).setCellValue(Optional.ofNullable(cards.get(i).getIpAddress()).orElse(stubForNullAddress).getHostAddress());
+                row.createCell(2).setCellValue(Optional.ofNullable(cards.get(i).getIpAddress()).orElse("n/a"));
                 row.createCell(3).setCellValue(Optional.ofNullable(cards.get(i).getApnName()).orElse("n/a"));
             }
         }

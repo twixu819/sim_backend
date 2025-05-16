@@ -1,5 +1,6 @@
 package ua.pl.poe.sim.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.CrossOrigin;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -9,7 +10,7 @@ import ua.pl.poe.sim.service.FilialService;
 
 import java.util.List;
 
-@CrossOrigin(origins = "http://localhost:4200")
+@CrossOrigin
 @RestController
 public class FilialController {
 
@@ -19,6 +20,7 @@ public class FilialController {
         this.filialService = filialService;
     }
 
+    @Operation(summary = "Масив філіалів")
     @GetMapping("/filials")
     public ResponseEntity<List<Filial>> getAllFilials() {
         return ResponseEntity.ok(filialService.fetchAllFilials());

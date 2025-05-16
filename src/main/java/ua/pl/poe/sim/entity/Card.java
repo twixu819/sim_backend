@@ -1,18 +1,20 @@
 package ua.pl.poe.sim.entity;
 
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 import org.hibernate.annotations.ColumnDefault;
 import ua.pl.poe.sim.entity.dictionary.CardStatus;
 import ua.pl.poe.sim.entity.dictionary.Operator;
 
-import java.net.InetAddress;
-
 @Getter
 @Setter
+@ToString
 @Entity
 @Table(name = "card", schema = "dbo")
+@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Card extends Auditable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -30,7 +32,7 @@ public class Card extends Auditable {
     @JoinColumn(name = "operator_id", nullable = false)
     private Operator operator;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false, cascade = CascadeType.MERGE)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false, cascade = CascadeType.DETACH)
     @ColumnDefault("1")
     @JoinColumn(name = "status_id", nullable = false)
     private CardStatus status;
@@ -48,7 +50,7 @@ public class Card extends Auditable {
     private Integer contractNumber;
 
     @Column(name = "ip_address")
-    private InetAddress ipAddress;
+    private String ipAddress;
 
     @Column(name = "apn_name", length = Integer.MAX_VALUE)
     private String apnName;
