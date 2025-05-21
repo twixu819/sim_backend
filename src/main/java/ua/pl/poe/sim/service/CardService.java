@@ -45,7 +45,7 @@ public class CardService {
         modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
         Card card = modelMapper.map(cardDTO, Card.class);
         card.setStatus(cardStatusService.fetchCardStatusById(1));
-        card.setOperator(operatorService.fetchOperatorById(cardDTO.getOperatorId()).orElse(null));
+        card.setOperator(operatorService.fetchOperatorById(cardDTO.getOperatorId()));
         card.setTariff(tariffService.fetchTariffById(cardDTO.getTariffId()));
         card.setIsReleased(false);
 
@@ -113,12 +113,12 @@ public class CardService {
         return cardBlock;
     }
 
-    // TODO: Refactoring!!!
+    // TODO: Refactoring!!! Use native query
     @Transactional
     public Card updateCard(CardDTO cardDTO) {
         Card existingCard = cardRepository.findById(cardDTO.getCardId()).orElseThrow(() -> new ResourceNotFoundException(String.format("Card with ID %d not found", cardDTO.getCardId())));
         existingCard.setStatus(cardStatusService.fetchCardStatusById(cardDTO.getCardStatusId()));
-        existingCard.setOperator(operatorService.fetchOperatorById(cardDTO.getOperatorId()).orElse(null));
+        existingCard.setOperator(operatorService.fetchOperatorById(cardDTO.getOperatorId()));
         existingCard.setTariff(tariffService.fetchTariffById(cardDTO.getTariffId()));
         existingCard.setCardNumber(cardDTO.getCardNumber());
         existingCard.setIsReleased(cardDTO.getIsReleased());
@@ -130,7 +130,6 @@ public class CardService {
         existingCard.setPuk2(cardDTO.getPuk2());
 
         return cardRepository.save(existingCard);
-
 
     }
 }

@@ -1,6 +1,5 @@
 package ua.pl.poe.sim.entity;
 
-import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -14,7 +13,6 @@ import ua.pl.poe.sim.entity.dictionary.Operator;
 @ToString
 @Entity
 @Table(name = "card", schema = "dbo")
-@JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})
 public class Card extends Auditable {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -32,7 +30,7 @@ public class Card extends Auditable {
     @JoinColumn(name = "operator_id", nullable = false)
     private Operator operator;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false, cascade = CascadeType.DETACH)
+    @ManyToOne(fetch = FetchType.LAZY, optional = false, cascade = CascadeType.MERGE)
     @ColumnDefault("1")
     @JoinColumn(name = "status_id", nullable = false)
     private CardStatus status;

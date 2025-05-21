@@ -108,7 +108,7 @@ public class CardTest {
         Card mappedCard = modelMapper.map(cardDTO, Card.class);
         mappedCard.setId(cardDTO.getCardId());
         mappedCard.setStatus(statusService.fetchCardStatusById(cardDTO.getCardStatusId()));
-        mappedCard.setOperator(operatorService.fetchOperatorById(cardDTO.getOperatorId()).orElse(null));
+        mappedCard.setOperator(operatorService.fetchOperatorById(cardDTO.getOperatorId()));
         mappedCard.setTariff(tariffService.fetchTariffById(cardDTO.getTariffId()));
         System.out.println(mappedCard);
     }

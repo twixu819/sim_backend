@@ -28,10 +28,6 @@ public class TariffService {
         return tariffRepository.save(tariff);
     }
 
-    public List<Tariff> fetchTariffsList() {
-        return tariffRepository.findAll();
-    }
-
     public List<Tariff> fetchTariffsByOperatorId(Integer id) {
         return tariffRepository.findAllByOperatorId(id);
     }
@@ -51,7 +47,7 @@ public class TariffService {
         Tariff updatedTariff = newTariff;
         if (existingTariff.isPresent()) {
             Tariff currentTariff = existingTariff.get();
-            if(!Objects.equals(currentTariff.getCurrentPrice(), newTariff.getCurrentPrice())) {
+            if (!Objects.equals(currentTariff.getCurrentPrice(), newTariff.getCurrentPrice())) {
                 tariffHistoryService.createTariffHistoryRecord(currentTariff, newTariff);
             }
             updatedTariff = tariffRepository.save(newTariff);
@@ -64,7 +60,6 @@ public class TariffService {
     }
 
     public Tariff changeTariffPrice(Tariff tariff) {
-
-        return null;
+        throw new UnsupportedOperationException("Not supported yet.");
     }
 }

@@ -29,8 +29,7 @@ public class TariffHistory extends Auditable {
     @Column(name = "date_from", nullable = false)
     private LocalDate dateFrom;
 
-    @ColumnDefault("'infinity'")
-    @Column(name = "date_to", nullable = false)
+    @Column(name = "date_to")
     private LocalDate dateTo;
 
     @Column(name = "price", nullable = false)
