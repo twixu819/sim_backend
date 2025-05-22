@@ -8,6 +8,15 @@ import org.hibernate.annotations.ColumnDefault;
 import ua.pl.poe.sim.entity.dictionary.CardStatus;
 import ua.pl.poe.sim.entity.dictionary.Operator;
 
+@NamedEntityGraph(
+        name = "card-details-graph",
+        attributeNodes = {
+                @NamedAttributeNode("operator"),
+                @NamedAttributeNode("status"),
+                @NamedAttributeNode("tariff"),
+        }
+)
+
 @Getter
 @Setter
 @ToString

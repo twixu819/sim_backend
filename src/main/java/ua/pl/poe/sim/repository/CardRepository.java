@@ -1,6 +1,8 @@
 package ua.pl.poe.sim.repository;
 
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Repository;
 import ua.pl.poe.sim.entity.Card;
 
@@ -9,6 +11,16 @@ import java.util.Optional;
 
 @Repository
 public interface CardRepository extends JpaRepository<Card, Integer> {
+
+    @Override
+    @NonNull
+    @EntityGraph(value = "card-details-graph", type = EntityGraph.EntityGraphType.FETCH)
+    Optional<Card> findById(@NonNull Integer id);
+
+    @Override
+    @NonNull
+    @EntityGraph(value = "card-details-graph", type = EntityGraph.EntityGraphType.FETCH)
+    List<Card> findAll();
 
     Card findByCardNumber(String cardNumber);
 

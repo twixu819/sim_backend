@@ -79,10 +79,16 @@ public class CardController {
         return ResponseEntity.ok(cards);
     }
 
-    @Operation(summary = "Пошук картки за повним номером")
+    @Operation(summary = "Пошук картки за повним номером телефону")
     @GetMapping("/cards/search/exact/{phone-number-exact}")
     public ResponseEntity<Card> getCardByPhoneNumber(@PathVariable("phone-number-exact") String phoneNumberExact) {
         return ResponseEntity.ok(cardService.fetchCardByPhoneNumber(phoneNumberExact));
+    }
+
+    @Operation(summary = "Пошук картки за повним номером картки")
+    @GetMapping("/cards/search/{card-number}")
+    public ResponseEntity<Card> getCardByCardNumber(@PathVariable("card-number") String cardNumber) {
+        return ResponseEntity.ok(cardService.fetchCardByCardNumber(cardNumber));
     }
 
     @Operation(summary = "Масив усіх карток доступних до видачі на філії")
