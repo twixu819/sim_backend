@@ -2,12 +2,14 @@ package ua.pl.poe.sim.entity.dictionary;
 
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.persistence.*;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import org.hibernate.annotations.ColumnDefault;
 
 @Getter
 @Setter
+@EqualsAndHashCode
 @Entity
 @Table(name = "operator", schema = "dictionary")
 @JsonIgnoreProperties({"hibernateLazyInitializer", "handler"})

@@ -1,5 +1,6 @@
 package ua.pl.poe.sim.entity;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -34,10 +35,12 @@ public class CardEmission extends Auditable {
 
     @ColumnDefault("CURRENT_DATE")
     @Column(name = "release_date", nullable = false)
+    @JsonFormat(pattern = "dd-MM-yyyy")
     private LocalDate releaseDate;
 
     @ColumnDefault("'infinity'")
-    @Column(name = "return_date", nullable = false)
+    @Column(name = "return_date")
+    @JsonFormat(pattern = "dd-MM-yyyy")
     private LocalDate returnDate;
 
     @Column(name = "card_holder", nullable = false, length = Integer.MAX_VALUE)

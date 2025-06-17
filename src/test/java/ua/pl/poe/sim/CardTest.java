@@ -1,5 +1,6 @@
 package ua.pl.poe.sim;
 
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -22,6 +23,7 @@ import ua.pl.poe.sim.service.reporting.EmissionIDocReport;
 
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.ArrayList;
 import java.util.List;
 
 @SpringBootTest
@@ -30,6 +32,8 @@ public class CardTest {
 
     @Autowired
     ObjectMapper objectMapper;
+    Card card;
+    List<Card> cardList;
     @Autowired
     private MockMvc mockMvc;
     @Autowired
@@ -49,14 +53,15 @@ public class CardTest {
     @Autowired
     private TariffService tariffService;
 
-
-    Card card;
-
     @BeforeEach
     void init() throws Exception {
         ResultActions perform = mockMvc.perform(MockMvcRequestBuilders.get("/cards/1"));
         MockHttpServletResponse response = perform.andReturn().getResponse();
         card = objectMapper.readValue(response.getContentAsString(), Card.class);
+        perform = mockMvc.perform(MockMvcRequestBuilders.get("/cards"));
+        response = perform.andReturn().getResponse();
+        cardList = objectMapper.readValue(response.getContentAsString(), new TypeReference<List<Card>>() {
+        });
 
     }
 
@@ -74,16 +79,20 @@ public class CardTest {
 
     @Test
     public void testBatchEmission() throws Exception {
-        CardEmission emission = new CardEmission();
-        emission.setCard(card);
-        emission.setCardHolder("User");
-        emission.setFilial(filialService.fetchFilialById(108).orElse(null));
-        emission.setCostsGroup(costsGroupService.fetchCostsGroup(1).orElse(null));
-        emission.setIdocNumber("23-22134");
-        emission.setReleaseDate(LocalDate.now());
-        emission.setReturnDate(LocalDate.now().plusYears(1));
-        List<CardEmission> cards = List.of(emission);
-        cardService.batchCardsEmission(cards);
+        List<CardEmission> cards = new ArrayList<>();
+        cardList.forEach(card1 -> {
+            CardEmission emission = new CardEmission();
+            emission.setCard(card1);
+            emission.setCardHolder("User");
+            emission.setFilial(filialService.fetchFilialById(108).orElse(null));
+            emission.setCostsGroup(costsGroupService.fetchCostsGroup(1).orElse(null));
+            emission.setIdocNumber("23-22134");
+            emission.setReleaseDate(LocalDate.now());
+            emission.setReturnDate(LocalDate.now().plusYears(1));
+            cards.add(emission);
+        });
+        //cardService.batchCardsEmission(cards);
+        BatchCardsEmissionResponseDTO batchCardsEmissionResponseDTO = emissionIDocReport.generateEmissionIDocReport(cards);
     }
 
     @Test
