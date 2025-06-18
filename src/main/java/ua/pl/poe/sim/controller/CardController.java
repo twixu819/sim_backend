@@ -116,5 +116,16 @@ public class CardController {
     public ResponseEntity<CardBlock> blockCard(@RequestBody CardBlock cardBlock) {
         return ResponseEntity.ok(cardService.blockCard(cardBlock));
     }
+
+    @Operation(summary = "Масив усіх наявних карток по ідентифікатору оператора")
+    @GetMapping("/cards/operators/{operator-id}")
+    public ResponseEntity<List<Card>> getAllCardsByOperatorId(@PathVariable("operator-id") Integer operatorId) {
+        List<Card> cards = cardService.fetchAllCardsByOperator(operatorId);
+        if (cards.isEmpty()) {
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.ok(cards);
+    }
+
 }
 

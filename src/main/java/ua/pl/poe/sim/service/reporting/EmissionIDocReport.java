@@ -53,7 +53,7 @@ public class EmissionIDocReport {
         } catch (IOException e) {
             throw new RuntimeException(e);
         }
-        return BatchCardsEmissionResponseDTO.builder().message(getResponseMessage()).reportURL(baseUrl + "/report/" + reportName).build();
+        return BatchCardsEmissionResponseDTO.builder().message(getResponseMessage()).reportURL(baseUrl + "/reports/" + reportName).build();
     }
 
     private List<Card> filterCardsByOperator(Integer operatorId) {

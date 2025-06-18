@@ -31,4 +31,6 @@ public interface CardRepository extends JpaRepository<Card, Integer> {
     List<Card> findByIsReleased(boolean isReleased);
 
     List<Card> findByIsReleasedAndOperatorId(boolean isReleased, Integer operatorId);
+
+    List<Card> findAllByOperatorId(Integer operatorId);
 }

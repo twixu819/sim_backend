@@ -132,4 +132,8 @@ public class CardService {
         return cardRepository.save(existingCard);
 
     }
+
+    public List<Card> fetchAllCardsByOperator(Integer operatorId) {
+        return cardRepository.findAllByOperatorId(operatorId);
+    }
 }
