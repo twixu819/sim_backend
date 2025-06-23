@@ -2,9 +2,9 @@ package ua.pl.poe.sim.service;
 
 import org.modelmapper.ModelMapper;
 import org.modelmapper.convention.MatchingStrategies;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ua.pl.poe.sim.dto.CardBlockDTO;
 import ua.pl.poe.sim.dto.CardDTO;
 import ua.pl.poe.sim.entity.Card;
 import ua.pl.poe.sim.entity.CardBlock;
@@ -25,24 +25,24 @@ public class CardService {
     private final CardEmissionRepository cardEmissionRepository;
 
     private final CardBlockRepository cardBlockRepository;
-    @Autowired
-    ModelMapper modelMapper;
-    @Autowired
-    private CardStatusService cardStatusService;
-    @Autowired
-    private OperatorService operatorService;
-    @Autowired
-    private TariffService tariffService;
+    private final ModelMapper modelMapper;
+    private final CardStatusService cardStatusService;
+    private final OperatorService operatorService;
+    private final TariffService tariffService;
 
-    public CardService(CardRepository cardRepository, CardEmissionRepository cardEmissionRepository, CardBlockRepository cardBlockRepository) {
+    public CardService(CardRepository cardRepository, CardEmissionRepository cardEmissionRepository, CardBlockRepository cardBlockRepository, ModelMapper modelMapper, CardStatusService cardStatusService, OperatorService operatorService, TariffService tariffService) {
         this.cardRepository = cardRepository;
         this.cardEmissionRepository = cardEmissionRepository;
         this.cardBlockRepository = cardBlockRepository;
+        modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
+        this.modelMapper = modelMapper;
+        this.cardStatusService = cardStatusService;
+        this.operatorService = operatorService;
+        this.tariffService = tariffService;
     }
 
     @Transactional
     public Card saveCard(CardDTO cardDTO) {
-        modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
         Card card = modelMapper.map(cardDTO, Card.class);
         card.setStatus(cardStatusService.fetchCardStatusById(1));
         card.setOperator(operatorService.fetchOperatorById(cardDTO.getOperatorId()));
@@ -104,7 +104,9 @@ public class CardService {
     }
 
     @Transactional
-    public CardBlock blockCard(CardBlock cardBlock) {
+    public CardBlock blockCard(CardBlockDTO block) {
+        CardBlock cardBlock = modelMapper.map(block, CardBlock.class);
+        cardBlock.setCard(fetchCardById(block.getCardId()));
         cardBlockRepository.save(cardBlock);
         cardRepository.findById(cardBlock.getCard().getId()).ifPresent(card -> {
             card.setStatus(cardStatusService.fetchCardStatusById(5));
@@ -135,5 +137,21 @@ public class CardService {
 
     public List<Card> fetchAllCardsByOperator(Integer operatorId) {
         return cardRepository.findAllByOperatorId(operatorId);
+    }
+
+    @Transactional
+    public CardBlock unblockCard(CardBlockDTO unblock) {
+        Integer cardId = unblock.getCardId();
+        Card card = cardRepository.findById(cardId).orElseThrow(() -> new ResourceNotFoundException(String.format("Card with ID %d not found", cardId)));
+        // TODO: Take previous status from CARD_HISTORY
+        card.setStatus(cardStatusService.fetchCardStatusById(2));
+        cardRepository.save(card);
+        cardBlockRepository.findLatestBlockEventById(cardId).ifPresent(blockEvent -> {
+            blockEvent.setUnblockDate(unblock.getUnblockDate());
+            blockEvent.setUnblockedBy(unblock.getUnblockedBy());
+            cardBlockRepository.save(blockEvent);
+        });
+        return modelMapper.map(unblock, CardBlock.class);
+
     }
 }

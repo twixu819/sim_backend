@@ -14,14 +14,13 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.ResultActions;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import ua.pl.poe.sim.dto.BatchCardsEmissionResponseDTO;
+import ua.pl.poe.sim.dto.CardBlockDTO;
 import ua.pl.poe.sim.dto.CardDTO;
 import ua.pl.poe.sim.entity.Card;
-import ua.pl.poe.sim.entity.CardBlock;
 import ua.pl.poe.sim.entity.CardEmission;
 import ua.pl.poe.sim.service.*;
 import ua.pl.poe.sim.service.reporting.EmissionIDocReport;
 
-import java.time.Instant;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
@@ -67,13 +66,21 @@ public class CardTest {
 
     @Test
     public void testBlockCard() throws Exception {
-        CardBlock block = new CardBlock();
-        block.setCard(card);
+        CardBlockDTO block = new CardBlockDTO();
+        block.setCardId(59);
         block.setBlockDate(LocalDate.now());
         block.setUnblockDate(LocalDate.now().plusYears(1));
         block.setBlockReason("Block reason");
-        block.setModifiedBy("user");
-        block.setModifiedDate(Instant.now());
+        cardService.blockCard(block);
+    }
+
+    @Test
+    public void testUnblockCard() throws Exception {
+        CardBlockDTO block = new CardBlockDTO();
+        block.setCardId(59);
+        block.setBlockDate(LocalDate.now());
+        block.setUnblockDate(LocalDate.now().plusYears(1));
+        block.setBlockReason("Unblock reason");
         cardService.blockCard(block);
     }
 

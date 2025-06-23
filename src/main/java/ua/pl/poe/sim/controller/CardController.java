@@ -6,6 +6,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import ua.pl.poe.sim.dto.BatchCardsEmissionResponseDTO;
+import ua.pl.poe.sim.dto.CardBlockDTO;
 import ua.pl.poe.sim.dto.CardDTO;
 import ua.pl.poe.sim.entity.Card;
 import ua.pl.poe.sim.entity.CardBlock;
@@ -113,7 +114,7 @@ public class CardController {
 
     @Operation(summary = "Блокування картки")
     @PostMapping("/cards/block")
-    public ResponseEntity<CardBlock> blockCard(@RequestBody CardBlock cardBlock) {
+    public ResponseEntity<CardBlock> blockCard(@RequestBody CardBlockDTO cardBlock) {
         return ResponseEntity.ok(cardService.blockCard(cardBlock));
     }
 
@@ -125,6 +126,12 @@ public class CardController {
             return ResponseEntity.noContent().build();
         }
         return ResponseEntity.ok(cards);
+    }
+
+    @Operation(summary = "Розблокування картки")
+    @PostMapping("/cards/unblock")
+    public ResponseEntity<CardBlock> unblockCard(@RequestBody CardBlockDTO unblock) {
+        return ResponseEntity.ok(cardService.unblockCard(unblock));
     }
 
 }

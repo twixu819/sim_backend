@@ -1,7 +1,10 @@
 package ua.pl.poe.sim.service;
 
+
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import ua.pl.poe.sim.entity.dictionary.CostsGroup;
+import ua.pl.poe.sim.exceptions.ResourceNotFoundException;
 import ua.pl.poe.sim.repository.CostsGroupRepository;
 
 import java.util.List;
@@ -22,5 +25,17 @@ public class CostsGroupService {
 
     public Optional<CostsGroup> fetchCostsGroup(Integer id) {
         return costsGroupRepository.findById(id);
+    }
+
+    @Transactional
+    public CostsGroup saveCostsGroup(CostsGroup costsGroup) {
+        return costsGroupRepository.save(costsGroup);
+    }
+
+    @Transactional
+    public CostsGroup updateCostsGroup(Integer groupId, CostsGroup costsGroup) {
+        CostsGroup group = costsGroupRepository.findById(groupId).orElseThrow(() -> new ResourceNotFoundException("Група витрат не знайдена"));
+        group.setCostsGroupName(costsGroup.getCostsGroupName());
+        return costsGroupRepository.save(group);
     }
 }

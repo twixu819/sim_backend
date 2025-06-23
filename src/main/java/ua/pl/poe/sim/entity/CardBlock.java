@@ -31,7 +31,7 @@ public class CardBlock extends Auditable {
 
     @NotNull
     @ColumnDefault("'infinity'")
-    @Column(name = "unblock_date", nullable = false)
+    @Column(name = "unblock_date")
     private LocalDate unblockDate;
 
     @Column(name = "block_reason", length = Integer.MAX_VALUE)
@@ -39,6 +39,9 @@ public class CardBlock extends Auditable {
 
     @Column(name = "blocked_by", length = Integer.MAX_VALUE)
     private String blockedBy;
+
+    @Column(name = "unblocked_by", length = Integer.MAX_VALUE)
+    private String unblockedBy;
 
     @Column(name = "notes", length = Integer.MAX_VALUE)
     private String notes;
