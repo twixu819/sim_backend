@@ -11,7 +11,7 @@ import ua.pl.poe.sim.entity.CardBlock;
 import ua.pl.poe.sim.entity.CardEmission;
 import ua.pl.poe.sim.entity.dictionary.CardStatusEnum;
 import ua.pl.poe.sim.exceptions.ResourceNotFoundException;
-import ua.pl.poe.sim.logging.BusinessEvent;
+import ua.pl.poe.sim.logging.BusinessEventEnum;
 import ua.pl.poe.sim.logging.LogBusinessEvent;
 import ua.pl.poe.sim.repository.*;
 
@@ -42,7 +42,7 @@ public class CardService {
     }
 
     @Transactional
-    @LogBusinessEvent(businessEvent = BusinessEvent.CREATE)
+    @LogBusinessEvent(businessEvent = BusinessEventEnum.CREATE)
     public Card saveCard(CardDTO cardDTO) {
         Card card = cardMapper.cardDTOToCard(cardDTO);
         card.setStatus(cardStatusRepository.getReferenceById(CardStatusEnum.NEW.getId()));
@@ -157,6 +157,7 @@ public class CardService {
 
     }
 
+    @LogBusinessEvent(businessEvent = BusinessEventEnum.BLOCK)
     public CardBlockDTO fetchBlockInfoByCard(Integer cardId) {
         CardBlock cardBlock = cardBlockRepository.findByCardIdAndUnblockDateIsNull(cardId).orElseThrow(() -> new ResourceNotFoundException(String.format("Card with ID %d not found", cardId)));
         return cardBlockMapper.toCardBlockDTO(cardBlock);

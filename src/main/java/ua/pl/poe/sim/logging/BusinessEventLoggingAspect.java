@@ -3,9 +3,19 @@ package ua.pl.poe.sim.logging;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.AfterReturning;
 import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.reflect.MethodSignature;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+import ua.pl.poe.sim.dto.BusinessLoggableDTO;
+import ua.pl.poe.sim.entity.CardHistory;
+import ua.pl.poe.sim.repository.CardEventRepository;
+import ua.pl.poe.sim.repository.CardHistoryRepository;
+import ua.pl.poe.sim.repository.CardRepository;
+import ua.pl.poe.sim.repository.CardStatusRepository;
+
+import java.lang.reflect.Method;
+import java.util.List;
 
 @Aspect
 @Component
@@ -13,9 +23,50 @@ public class BusinessEventLoggingAspect {
 
     private static final Logger log = LoggerFactory.getLogger(BusinessEventLoggingAspect.class);
 
+    private final CardHistoryRepository cardHistoryRepository;
+    private final CardEventRepository cardEventRepository;
+    private final CardStatusRepository cardStatusRepository;
+    private final CardRepository cardRepository;
+
+    public BusinessEventLoggingAspect(CardHistoryRepository cardHistoryRepository, CardEventRepository cardEventRepository, CardStatusRepository cardStatusRepository, CardRepository cardRepository) {
+        this.cardHistoryRepository = cardHistoryRepository;
+        this.cardEventRepository = cardEventRepository;
+        this.cardStatusRepository = cardStatusRepository;
+        this.cardRepository = cardRepository;
+    }
+
     @AfterReturning(pointcut = "@annotation(ua.pl.poe.sim.logging.LogBusinessEvent)", returning = "result")
     public void logAfterReturning(JoinPoint joinPoint, Object result) {
-        Object[] args = joinPoint.getArgs();
-        log.info("Method {} with args: {} returned: {}", joinPoint.getSignature().getName(), args, result);
+        MethodSignature signature = (MethodSignature) joinPoint.getSignature();
+        Method method = signature.getMethod();
+        LogBusinessEvent declaredAnnotation = method.getDeclaredAnnotation(LogBusinessEvent.class);
+        BusinessEventEnum businessEventEnum = declaredAnnotation.businessEvent();
+
+        if (result instanceof List<?> list) {
+            List<BusinessLoggableDTO> loggableDTOs = list.stream().filter(BusinessLoggableDTO.class::isInstance)
+                    .map(BusinessLoggableDTO.class::cast).toList();
+            loggableDTOs.forEach(loggableDTO -> logBusinessEvent(loggableDTO.getCardId(), businessEventEnum));
+        } else if (result instanceof BusinessLoggableDTO loggableDTO) {
+            logBusinessEvent(loggableDTO.getCardId(), businessEventEnum);
+        } else {
+            throw new RuntimeException("Business event not handled");
+        }
+    }
+
+    private void logBusinessEvent(Integer cardId, BusinessEventEnum businessEventEnum) {
+        String statusName = businessEventEnum.getCardStatus().getStatusName();
+        Integer statusId = businessEventEnum.getCardStatus().getId();
+
+        CardHistory cardHistoryEntry = new CardHistory();
+        cardHistoryEntry.setCard(cardRepository.getReferenceById(cardId));
+        cardHistoryEntry.setCardStatusId(statusId);
+        cardHistoryEntry.setCardStatusEnumName(statusName);
+        cardHistoryEntry.setCardEventId(businessEventEnum.getId());
+        cardHistoryEntry.setEventEnumName(businessEventEnum.getDefinition());
+        cardHistoryRepository.save(cardHistoryEntry);
+
+        log.info("Business event {} successfully completed with cardStatus {} for cardId {}",
+                businessEventEnum.getDefinition(), statusName, cardId);
+
     }
 }

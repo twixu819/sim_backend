@@ -8,5 +8,5 @@ import java.lang.annotation.Target;
 @Target(ElementType.METHOD)
 @Retention(RetentionPolicy.RUNTIME)
 public @interface LogBusinessEvent {
-    BusinessEvent businessEvent() default BusinessEvent.ACTIVATE;
+    BusinessEventEnum businessEvent() default BusinessEventEnum.ACTIVATE;
 }
