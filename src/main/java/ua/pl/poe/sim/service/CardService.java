@@ -13,9 +13,7 @@ import ua.pl.poe.sim.entity.dictionary.CardStatusEnum;
 import ua.pl.poe.sim.exceptions.ResourceNotFoundException;
 import ua.pl.poe.sim.logging.BusinessEvent;
 import ua.pl.poe.sim.logging.LogBusinessEvent;
-import ua.pl.poe.sim.repository.CardBlockRepository;
-import ua.pl.poe.sim.repository.CardEmissionRepository;
-import ua.pl.poe.sim.repository.CardRepository;
+import ua.pl.poe.sim.repository.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -27,29 +25,29 @@ public class CardService {
     private final CardEmissionRepository cardEmissionRepository;
     private final CardBlockRepository cardBlockRepository;
     private final CardMapper cardMapper;
-    private final CardStatusService cardStatusService;
-    private final OperatorService operatorService;
-    private final TariffService tariffService;
+    private final OperatorRepository operatorRepository;
+    private final TariffRepository tariffRepository;
     private final CardBlockMapper cardBlockMapper;
+    private final CardStatusRepository cardStatusRepository;
 
-    public CardService(CardRepository cardRepository, CardEmissionRepository cardEmissionRepository, CardBlockRepository cardBlockRepository, CardMapper cardMapper, CardStatusService cardStatusService, OperatorService operatorService, TariffService tariffService, CardBlockMapper cardBlockMapper) {
+    public CardService(CardRepository cardRepository, CardEmissionRepository cardEmissionRepository, CardBlockRepository cardBlockRepository, CardMapper cardMapper, OperatorRepository operatorRepository, TariffRepository tariffRepository, CardBlockMapper cardBlockMapper, CardStatusRepository cardStatusRepository) {
         this.cardRepository = cardRepository;
         this.cardEmissionRepository = cardEmissionRepository;
         this.cardBlockRepository = cardBlockRepository;
         this.cardMapper = cardMapper;
-        this.cardStatusService = cardStatusService;
-        this.operatorService = operatorService;
-        this.tariffService = tariffService;
+        this.operatorRepository = operatorRepository;
+        this.tariffRepository = tariffRepository;
         this.cardBlockMapper = cardBlockMapper;
+        this.cardStatusRepository = cardStatusRepository;
     }
 
     @Transactional
     @LogBusinessEvent(businessEvent = BusinessEvent.CREATE)
     public Card saveCard(CardDTO cardDTO) {
         Card card = cardMapper.cardDTOToCard(cardDTO);
-        card.setStatus(cardStatusService.fetchCardStatusById(CardStatusEnum.NEW.getId()));
-        card.setOperator(operatorService.fetchOperatorById(cardDTO.getOperatorId()));
-        card.setTariff(tariffService.fetchTariffById(cardDTO.getTariffId()));
+        card.setStatus(cardStatusRepository.getReferenceById(CardStatusEnum.NEW.getId()));
+        card.setOperator(operatorRepository.getReferenceById(cardDTO.getOperatorId()));
+        card.setTariff(tariffRepository.getReferenceById(cardDTO.getTariffId()));
         card.setIsReleased(false);
 
         return cardRepository.save(card);
@@ -112,7 +110,7 @@ public class CardService {
         cardBlockMapper.toCardBlock(cardBlock, block, this);
         cardBlockRepository.save(cardBlock);
         cardRepository.findById(cardBlock.getCard().getId()).ifPresent(card -> {
-            card.setStatus(cardStatusService.fetchCardStatusById(CardStatusEnum.BLOCKED.getId()));
+            card.setStatus(cardStatusRepository.getReferenceById(CardStatusEnum.BLOCKED.getId()));
             cardRepository.save(card);
         });
         return cardBlock;
@@ -122,9 +120,9 @@ public class CardService {
     @Transactional
     public Card updateCard(CardDTO cardDTO) {
         Card existingCard = cardRepository.findById(cardDTO.getCardId()).orElseThrow(() -> new ResourceNotFoundException(String.format("Card with ID %d not found", cardDTO.getCardId())));
-        existingCard.setStatus(cardStatusService.fetchCardStatusById(cardDTO.getCardStatusId()));
-        existingCard.setOperator(operatorService.fetchOperatorById(cardDTO.getOperatorId()));
-        existingCard.setTariff(tariffService.fetchTariffById(cardDTO.getTariffId()));
+        existingCard.setStatus(cardStatusRepository.getReferenceById(cardDTO.getCardStatusId()));
+        existingCard.setOperator(operatorRepository.getReferenceById(cardDTO.getOperatorId()));
+        existingCard.setTariff(tariffRepository.getReferenceById(cardDTO.getTariffId()));
         existingCard.setCardNumber(cardDTO.getCardNumber());
         existingCard.setIsReleased(cardDTO.getIsReleased());
         existingCard.setIpAddress(cardDTO.getIpAddress());
@@ -152,7 +150,7 @@ public class CardService {
 
         Card card = cardRepository.findById(cardId).orElseThrow(() -> new ResourceNotFoundException(String.format("Card with ID %d not found", cardId)));
         // TODO: Take previous status from CARD_HISTORY
-        card.setStatus(cardStatusService.fetchCardStatusById(2));
+        card.setStatus(cardStatusRepository.getReferenceById(CardStatusEnum.ACTIVATED.getId()));
         cardRepository.save(card);
 
         return cardBlock;
