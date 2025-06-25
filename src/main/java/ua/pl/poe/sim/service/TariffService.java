@@ -3,6 +3,8 @@ package ua.pl.poe.sim.service;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ua.pl.poe.sim.dto.TariffDTO;
+import ua.pl.poe.sim.dto.mappers.TariffMapper;
 import ua.pl.poe.sim.entity.Tariff;
 import ua.pl.poe.sim.exceptions.ResourceNotFoundException;
 import ua.pl.poe.sim.repository.TariffRepository;
@@ -18,18 +20,23 @@ public class TariffService {
 
     @Autowired
     private TariffHistoryService tariffHistoryService;
+    @Autowired
+    private TariffMapper tariffMapper;
+    @Autowired
+    private OperatorService operatorService;
 
     public TariffService(TariffRepository tariffRepository) {
         this.tariffRepository = tariffRepository;
     }
 
     @Transactional
-    public Tariff saveTariff(Tariff tariff) {
-        return tariffRepository.save(tariff);
+    public TariffDTO saveTariff(TariffDTO tariffDTO) {
+        Tariff tariff = tariffMapper.tariffDTOToTariff(tariffDTO);
+        return tariffMapper.tariffToTariffDTO(tariffRepository.save(tariff));
     }
 
-    public List<Tariff> fetchTariffsByOperatorId(Integer id) {
-        return tariffRepository.findAllByOperatorId(id);
+    public List<TariffDTO> fetchTariffsByOperatorId(Integer id) {
+        return tariffMapper.tariffsToTariffDTOs(tariffRepository.findAllByOperatorId(id));
     }
 
     public Tariff fetchTariffById(Integer id) {

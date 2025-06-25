@@ -1,5 +1,6 @@
 package ua.pl.poe.sim.entity;
 
+import com.fasterxml.jackson.annotation.JsonFormat;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
@@ -27,11 +28,12 @@ public class CardBlock extends Auditable {
     @NotNull
     @ColumnDefault("CURRENT_DATE")
     @Column(name = "block_date", nullable = false)
+    @JsonFormat(pattern = "dd-MM-yyyy")
     private LocalDate blockDate;
 
-    @NotNull
     @ColumnDefault("'infinity'")
     @Column(name = "unblock_date")
+    @JsonFormat(pattern = "dd-MM-yyyy")
     private LocalDate unblockDate;
 
     @Column(name = "block_reason", length = Integer.MAX_VALUE)

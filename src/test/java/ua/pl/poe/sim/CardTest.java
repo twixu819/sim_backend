@@ -4,8 +4,6 @@ import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.modelmapper.ModelMapper;
-import org.modelmapper.convention.MatchingStrategies;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.autoconfigure.web.servlet.AutoConfigureMockMvc;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -16,7 +14,10 @@ import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import ua.pl.poe.sim.dto.BatchCardsEmissionResponseDTO;
 import ua.pl.poe.sim.dto.CardBlockDTO;
 import ua.pl.poe.sim.dto.CardDTO;
+import ua.pl.poe.sim.dto.mappers.CardBlockMapper;
+import ua.pl.poe.sim.dto.mappers.CardMapper;
 import ua.pl.poe.sim.entity.Card;
+import ua.pl.poe.sim.entity.CardBlock;
 import ua.pl.poe.sim.entity.CardEmission;
 import ua.pl.poe.sim.service.*;
 import ua.pl.poe.sim.service.reporting.EmissionIDocReport;
@@ -44,13 +45,15 @@ public class CardTest {
     @Autowired
     private EmissionIDocReport emissionIDocReport;
     @Autowired
-    private ModelMapper modelMapper;
+    private CardMapper cardMapper;
     @Autowired
     private CardStatusService statusService;
     @Autowired
     private OperatorService operatorService;
     @Autowired
     private TariffService tariffService;
+    @Autowired
+    private CardBlockMapper cardBlockMapper;
 
     @BeforeEach
     void init() throws Exception {
@@ -118,14 +121,25 @@ public class CardTest {
 
     @Test
     public void testCardEntityToDtoMapping() throws Exception {
-        CardDTO cardDTO = modelMapper.map(card, CardDTO.class);
+        CardDTO cardDTO = cardMapper.cardToCardDTO(card);
         System.out.println(cardDTO.toString());
-        modelMapper.getConfiguration().setMatchingStrategy(MatchingStrategies.STRICT);
-        Card mappedCard = modelMapper.map(cardDTO, Card.class);
+        Card mappedCard = cardMapper.cardDTOToCard(cardDTO);
         mappedCard.setId(cardDTO.getCardId());
         mappedCard.setStatus(statusService.fetchCardStatusById(cardDTO.getCardStatusId()));
         mappedCard.setOperator(operatorService.fetchOperatorById(cardDTO.getOperatorId()));
         mappedCard.setTariff(tariffService.fetchTariffById(cardDTO.getTariffId()));
         System.out.println(mappedCard);
+    }
+
+    @Test
+    public void testCardBlockMapping() throws Exception {
+        CardBlockDTO cardBlockDTO = new CardBlockDTO();
+        cardBlockDTO.setCardId(59);
+        cardBlockDTO.setBlockDate(LocalDate.now());
+        cardBlockDTO.setBlockReason("Block reason");
+        cardBlockDTO.setBlockedBy("User");
+        CardBlock cardBlock = new CardBlock();
+        cardBlockMapper.toCardBlock(cardBlock, cardBlockDTO, cardService);
+        System.out.println(cardBlock.toString());
     }
 }

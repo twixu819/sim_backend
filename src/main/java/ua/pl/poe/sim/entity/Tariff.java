@@ -35,7 +35,7 @@ public class Tariff extends Auditable {
     @JsonFormat(pattern = "dd-MM-yyyy")
     private LocalDate tariffDate;
 
-    @ManyToOne(fetch = FetchType.EAGER, optional = false, cascade = CascadeType.REFRESH)
+    @ManyToOne(fetch = FetchType.EAGER, optional = false, cascade = CascadeType.DETACH)
     @JoinColumn(name = "operator_id", nullable = false)
     private Operator operator;
 }

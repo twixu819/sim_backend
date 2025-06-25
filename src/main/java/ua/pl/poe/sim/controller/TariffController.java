@@ -4,6 +4,7 @@ import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import ua.pl.poe.sim.dto.TariffDTO;
 import ua.pl.poe.sim.entity.Tariff;
 import ua.pl.poe.sim.service.TariffService;
 
@@ -21,7 +22,7 @@ public class TariffController {
 
     @Operation(summary = "Заведення нового тарифу")
     @PostMapping("/tariffs")
-    public ResponseEntity<Tariff> createTariff(@RequestBody Tariff tariff) {
+    public ResponseEntity<TariffDTO> createTariff(@RequestBody TariffDTO tariff) {
         return ResponseEntity.status(HttpStatus.CREATED).body(tariffService.saveTariff(tariff));
     }
 
@@ -39,7 +40,7 @@ public class TariffController {
 
     @Operation(summary = "Перелік усїх тарифів по ідентифікатору оператора")
     @GetMapping("/tariffs/operators/{operator-id}")
-    public ResponseEntity<List<Tariff>> getTariffsByOperatorId(@PathVariable("operator-id") Integer operatorId) {
+    public ResponseEntity<List<TariffDTO>> getTariffsByOperatorId(@PathVariable("operator-id") Integer operatorId) {
         return ResponseEntity.ok(tariffService.fetchTariffsByOperatorId(operatorId));
     }
 

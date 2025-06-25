@@ -134,5 +134,12 @@ public class CardController {
         return ResponseEntity.ok(cardService.unblockCard(unblock));
     }
 
+    @Operation(summary = "Інформація про блокування картки")
+    @GetMapping("/cards/{card-id}/block-info")
+    public ResponseEntity<CardBlockDTO> getBlockInfoByCardId(@PathVariable("card-id") Integer cardId) {
+        CardBlockDTO cardBlock = cardService.fetchBlockInfoByCard(cardId);
+        return ResponseEntity.ok(cardBlock);
+    }
+
 }
 

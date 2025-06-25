@@ -9,9 +9,7 @@ import java.math.BigDecimal;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-
-public class CardDTO {
-
+public class CardDTO implements BusinessLoggableDTO{
     Integer cardId;
     String cardNumber;
     String phoneNumber;

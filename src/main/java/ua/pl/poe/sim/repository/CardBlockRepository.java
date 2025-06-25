@@ -10,6 +10,8 @@ import java.util.Optional;
 @Repository
 public interface CardBlockRepository extends JpaRepository<CardBlock, Integer> {
 
-    @Query("select block from CardBlock block where block.id = ?1 and block.blockDate is not null and block.unblockDate is null")
+    @Query("select block from CardBlock block where block.card.id = ?1 and block.blockDate is not null and block.unblockDate is null")
     Optional<CardBlock> findLatestBlockEventById(Integer cardId);
+
+    Optional<CardBlock> findByCardIdAndUnblockDateIsNull(Integer cardId);
 }
