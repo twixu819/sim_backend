@@ -1,7 +1,6 @@
-package ua.pl.poe.sim.logging;
+package ua.pl.poe.sim.entity.dictionary;
 
 import lombok.Getter;
-import ua.pl.poe.sim.entity.dictionary.CardStatusEnum;
 
 @Getter
 public enum BusinessEventEnum {

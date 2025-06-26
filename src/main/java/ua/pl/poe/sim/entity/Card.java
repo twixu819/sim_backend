@@ -53,6 +53,10 @@ public class Card extends Auditable {
     @Column(name = "is_released", nullable = false)
     private Boolean isReleased = false;
 
+    @ColumnDefault("false")
+    @Column(name = "is_reserved", nullable = false)
+    private Boolean isReserved = false;
+
     @Column(name = "contract_number")
     private Integer contractNumber;
 

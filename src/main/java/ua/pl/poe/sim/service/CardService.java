@@ -11,7 +11,7 @@ import ua.pl.poe.sim.entity.CardBlock;
 import ua.pl.poe.sim.entity.CardEmission;
 import ua.pl.poe.sim.entity.dictionary.CardStatusEnum;
 import ua.pl.poe.sim.exceptions.ResourceNotFoundException;
-import ua.pl.poe.sim.logging.BusinessEventEnum;
+import ua.pl.poe.sim.entity.dictionary.BusinessEventEnum;
 import ua.pl.poe.sim.logging.LogBusinessEvent;
 import ua.pl.poe.sim.repository.*;
 

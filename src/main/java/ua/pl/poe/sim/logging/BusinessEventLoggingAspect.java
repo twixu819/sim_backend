@@ -9,6 +9,7 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import ua.pl.poe.sim.dto.BusinessLoggableDTO;
 import ua.pl.poe.sim.entity.CardHistory;
+import ua.pl.poe.sim.entity.dictionary.BusinessEventEnum;
 import ua.pl.poe.sim.repository.CardEventRepository;
 import ua.pl.poe.sim.repository.CardHistoryRepository;
 import ua.pl.poe.sim.repository.CardRepository;

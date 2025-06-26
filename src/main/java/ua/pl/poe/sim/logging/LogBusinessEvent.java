@@ -1,5 +1,7 @@
 package ua.pl.poe.sim.logging;
 
+import ua.pl.poe.sim.entity.dictionary.BusinessEventEnum;
+
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;
 import java.lang.annotation.RetentionPolicy;
