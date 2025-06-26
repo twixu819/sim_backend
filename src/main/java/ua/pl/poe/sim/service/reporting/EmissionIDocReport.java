@@ -9,8 +9,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import ua.pl.poe.sim.dto.BatchCardsEmissionResponseDTO;
-import ua.pl.poe.sim.entity.Card;
-import ua.pl.poe.sim.entity.CardEmission;
+import ua.pl.poe.sim.dto.CardEmissionDTO;
 import ua.pl.poe.sim.entity.dictionary.Operator;
 import ua.pl.poe.sim.service.OperatorService;
 
@@ -27,8 +26,8 @@ public class EmissionIDocReport {
 
     private final OperatorService operatorService;
     private final List<String> headerValues = List.of("ICC", "MSISDN", "IP", "APN");
-    private List<CardEmission> cardsEmission;
-    private Map<Operator, Long> countByOperator;
+    private List<CardEmissionDTO> cardsEmission;
+    private Map<String, Long> countByOperator;
     @Value("${jboss.server.data.dir}")
     private String jbossServerDataDir;
 
@@ -37,7 +36,7 @@ public class EmissionIDocReport {
         this.operatorService = operatorService;
     }
 
-    public BatchCardsEmissionResponseDTO generateEmissionIDocReport(List<CardEmission> cardsEmission) {
+    public BatchCardsEmissionResponseDTO generateEmissionIDocReport(List<CardEmissionDTO> cardsEmission) {
         this.cardsEmission = cardsEmission;
         countByOperator = countByOperator();
         String baseUrl = ServletUriComponentsBuilder.fromCurrentContextPath().build().toUriString();
@@ -56,12 +55,12 @@ public class EmissionIDocReport {
         return BatchCardsEmissionResponseDTO.builder().message(getResponseMessage()).reportURL(baseUrl + "/reports/" + reportName).build();
     }
 
-    private List<Card> filterCardsByOperator(Integer operatorId) {
-        return cardsEmission.stream().map(CardEmission::getCard).filter(card -> Objects.equals(card.getOperator().getId(), operatorId)).toList();
+    private List<CardEmissionDTO> filterCardsByOperator(Integer operatorId) {
+        return cardsEmission.stream().filter(card -> Objects.equals(card.getOperatorId(), operatorId)).toList();
     }
 
     private void createReportSheet(Workbook workbook, Operator operator) {
-        List<Card> cards = filterCardsByOperator(operator.getId());
+        List<CardEmissionDTO> cards = filterCardsByOperator(operator.getId());
         if (!cards.isEmpty()) {
             Sheet sheet = workbook.createSheet(operator.getOperatorName());
             Row header = sheet.createRow(0);
@@ -81,14 +80,14 @@ public class EmissionIDocReport {
     private String generateFileName() {
         String today = LocalDate.now().format(DateTimeFormatter.ofPattern("yyyy-dd-MM"));
         String idocNumber = cardsEmission.get(0).getIdocNumber();
-        Set<Operator> operators = countByOperator.keySet();
+        Set<String> operators = countByOperator.keySet();
         StringBuilder sb = new StringBuilder(today);
         sb.append("_Хоменко_");
-        for (Operator operator : operators) {
+        for (String operator : operators) {
             Long count = countByOperator.get(operator);
             if (count > 0) {
                 sb.append(count);
-                sb.append(operator.getOperatorName());
+                sb.append(operator);
                 sb.append("_");
             }
         }
@@ -96,18 +95,17 @@ public class EmissionIDocReport {
         return sb + ".xlsx";
     }
 
-    private Map<Operator, Long> countByOperator() {
-        List<Card> cards = cardsEmission.stream().map(CardEmission::getCard).toList();
-        return cards.stream().collect(Collectors.groupingBy(Card::getOperator, Collectors.counting()));
+    private Map<String, Long> countByOperator() {
+        return cardsEmission.stream().collect(Collectors.groupingBy(CardEmissionDTO::getOperatorName, Collectors.counting()));
     }
 
     private String getResponseMessage() {
         StringBuilder sb = new StringBuilder("Передано карток: ");
-        Set<Operator> operators = countByOperator.keySet();
-        for (Operator operator : operators) {
+        Set<String> operators = countByOperator.keySet();
+        for (String operator : operators) {
             Long count = countByOperator.get(operator);
             if (count > 0) {
-                sb.append(operator.getOperatorName());
+                sb.append(operator);
                 sb.append(": ");
                 sb.append(count);
                 sb.append(", ");

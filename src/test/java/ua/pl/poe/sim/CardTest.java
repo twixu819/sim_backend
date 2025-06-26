@@ -15,6 +15,7 @@ import ua.pl.poe.sim.dto.BatchCardsEmissionResponseDTO;
 import ua.pl.poe.sim.dto.CardBlockDTO;
 import ua.pl.poe.sim.dto.CardDTO;
 import ua.pl.poe.sim.dto.mappers.CardBlockMapper;
+import ua.pl.poe.sim.dto.mappers.CardEmissionMapper;
 import ua.pl.poe.sim.dto.mappers.CardMapper;
 import ua.pl.poe.sim.entity.Card;
 import ua.pl.poe.sim.entity.CardBlock;
@@ -54,6 +55,8 @@ public class CardTest {
     private TariffService tariffService;
     @Autowired
     private CardBlockMapper cardBlockMapper;
+    @Autowired
+    private CardEmissionMapper cardEmissionMapper;
 
     @BeforeEach
     void init() throws Exception {
@@ -102,7 +105,7 @@ public class CardTest {
             cards.add(emission);
         });
         //cardService.batchCardsEmission(cards);
-        BatchCardsEmissionResponseDTO batchCardsEmissionResponseDTO = emissionIDocReport.generateEmissionIDocReport(cards);
+        BatchCardsEmissionResponseDTO batchCardsEmissionResponseDTO = emissionIDocReport.generateEmissionIDocReport(cardEmissionMapper.toCardEmissionDTO(cards));
     }
 
     @Test
@@ -116,7 +119,7 @@ public class CardTest {
         emission.setReleaseDate(LocalDate.now());
         emission.setReturnDate(LocalDate.now().plusYears(1));
         List<CardEmission> cards = List.of(emission);
-        BatchCardsEmissionResponseDTO batchCardsEmissionResponseDTO = emissionIDocReport.generateEmissionIDocReport(cards);
+        BatchCardsEmissionResponseDTO batchCardsEmissionResponseDTO = emissionIDocReport.generateEmissionIDocReport(cardEmissionMapper.toCardEmissionDTO(cards));
     }
 
     @Test

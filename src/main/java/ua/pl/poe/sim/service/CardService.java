@@ -4,8 +4,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ua.pl.poe.sim.dto.CardBlockDTO;
 import ua.pl.poe.sim.dto.CardDTO;
+import ua.pl.poe.sim.dto.CardEmissionDTO;
 import ua.pl.poe.sim.dto.MessageResponseDTO;
 import ua.pl.poe.sim.dto.mappers.CardBlockMapper;
+import ua.pl.poe.sim.dto.mappers.CardEmissionMapper;
 import ua.pl.poe.sim.dto.mappers.CardMapper;
 import ua.pl.poe.sim.entity.Card;
 import ua.pl.poe.sim.entity.CardBlock;
@@ -33,8 +35,9 @@ public class CardService {
     private final CardBlockMapper cardBlockMapper;
     private final CardStatusRepository cardStatusRepository;
     private final CardHistoryRepository cardHistoryRepository;
+    private final CardEmissionMapper cardEmissionMapper;
 
-    public CardService(CardRepository cardRepository, CardEmissionRepository cardEmissionRepository, CardBlockRepository cardBlockRepository, CardMapper cardMapper, OperatorRepository operatorRepository, TariffRepository tariffRepository, CardBlockMapper cardBlockMapper, CardStatusRepository cardStatusRepository, CardHistoryRepository cardHistoryRepository) {
+    public CardService(CardRepository cardRepository, CardEmissionRepository cardEmissionRepository, CardBlockRepository cardBlockRepository, CardMapper cardMapper, OperatorRepository operatorRepository, TariffRepository tariffRepository, CardBlockMapper cardBlockMapper, CardStatusRepository cardStatusRepository, CardHistoryRepository cardHistoryRepository, CardEmissionMapper cardEmissionMapper) {
         this.cardRepository = cardRepository;
         this.cardEmissionRepository = cardEmissionRepository;
         this.cardBlockRepository = cardBlockRepository;
@@ -44,6 +47,7 @@ public class CardService {
         this.cardBlockMapper = cardBlockMapper;
         this.cardStatusRepository = cardStatusRepository;
         this.cardHistoryRepository = cardHistoryRepository;
+        this.cardEmissionMapper = cardEmissionMapper;
     }
 
     @Transactional
@@ -89,7 +93,8 @@ public class CardService {
     }
 
     @Transactional
-    public List<CardEmission> batchCardsEmission(List<CardEmission> batchOfCards) {
+    @LogBusinessEvent(businessEvent = BusinessEventEnum.RELEASE)
+    public List<CardEmissionDTO> batchCardsEmission(List<CardEmission> batchOfCards) {
         cardEmissionRepository.saveAll(batchOfCards);
         List<Card> cardsForUpdate = new ArrayList<>();
         batchOfCards.forEach(cardEmission -> {
@@ -98,7 +103,7 @@ public class CardService {
             cardsForUpdate.add(card);
         });
         cardRepository.saveAll(cardsForUpdate);
-        return batchOfCards;
+        return cardEmissionMapper.toCardEmissionDTO(batchOfCards);
     }
 
     public List<Card> fetchUnreleasedCards() {

@@ -21,6 +21,7 @@ public class CardDTO implements BusinessLoggableDTO{
     String tariffName;
     BigDecimal tariffCurrentPrice;
     Boolean isReleased;
+    Boolean isReserved;
     String ipAddress;
     String apnName;
     Integer pin;

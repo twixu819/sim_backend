@@ -5,10 +5,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-import ua.pl.poe.sim.dto.BatchCardsEmissionResponseDTO;
-import ua.pl.poe.sim.dto.CardBlockDTO;
-import ua.pl.poe.sim.dto.CardDTO;
-import ua.pl.poe.sim.dto.MessageResponseDTO;
+import ua.pl.poe.sim.dto.*;
 import ua.pl.poe.sim.entity.Card;
 import ua.pl.poe.sim.entity.CardEmission;
 import ua.pl.poe.sim.service.CardService;
@@ -50,7 +47,7 @@ public class CardController {
     @Operation(summary = "Пакетна передача карток з бази до філії")
     @PostMapping("/cards/batch-emission")
     public ResponseEntity<BatchCardsEmissionResponseDTO> batchCardsEmission(@RequestBody List<CardEmission> batchOfCards) {
-        List<CardEmission> cardsEmission = cardService.batchCardsEmission(batchOfCards);
+        List<CardEmissionDTO> cardsEmission = cardService.batchCardsEmission(batchOfCards);
         return ResponseEntity.ok(emissionIDocReport.generateEmissionIDocReport(cardsEmission));
     }
 

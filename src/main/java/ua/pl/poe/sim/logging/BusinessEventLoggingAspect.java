@@ -11,10 +11,8 @@ import ua.pl.poe.sim.dto.BusinessLoggableDTO;
 import ua.pl.poe.sim.entity.CardHistory;
 import ua.pl.poe.sim.entity.dictionary.BusinessEventEnum;
 import ua.pl.poe.sim.entity.dictionary.CardStatusEnum;
-import ua.pl.poe.sim.repository.CardEventRepository;
 import ua.pl.poe.sim.repository.CardHistoryRepository;
 import ua.pl.poe.sim.repository.CardRepository;
-import ua.pl.poe.sim.repository.CardStatusRepository;
 
 import java.lang.reflect.Method;
 import java.util.List;
@@ -28,14 +26,10 @@ public class BusinessEventLoggingAspect {
     private static final Logger log = LoggerFactory.getLogger(BusinessEventLoggingAspect.class);
 
     private final CardHistoryRepository cardHistoryRepository;
-    private final CardEventRepository cardEventRepository;
-    private final CardStatusRepository cardStatusRepository;
     private final CardRepository cardRepository;
 
-    public BusinessEventLoggingAspect(CardHistoryRepository cardHistoryRepository, CardEventRepository cardEventRepository, CardStatusRepository cardStatusRepository, CardRepository cardRepository) {
+    public BusinessEventLoggingAspect(CardHistoryRepository cardHistoryRepository, CardRepository cardRepository) {
         this.cardHistoryRepository = cardHistoryRepository;
-        this.cardEventRepository = cardEventRepository;
-        this.cardStatusRepository = cardStatusRepository;
         this.cardRepository = cardRepository;
     }
 
@@ -69,7 +63,7 @@ public class BusinessEventLoggingAspect {
         Optional<CardHistory> previousStatus = cardHistoryRepository.findPreviousStatus(cardId);
         if (Objects.equals(businessEventEnum.getCardStatus(), CardStatusEnum.UNDEFINED) && previousStatus.isPresent()) {
             cardHistoryEntry.setCardStatusId(previousStatus.get().getId());
-            cardHistoryEntry.setCardStatusEnumName(previousStatus.get().getEventEnumName());
+            cardHistoryEntry.setCardStatusEnumName(previousStatus.get().getCardStatusEnumName());
         } else {
             cardHistoryEntry.setCardStatusId(statusId);
             cardHistoryEntry.setCardStatusEnumName(statusName);
