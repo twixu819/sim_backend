@@ -4,19 +4,22 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ua.pl.poe.sim.dto.CardBlockDTO;
 import ua.pl.poe.sim.dto.CardDTO;
+import ua.pl.poe.sim.dto.MessageResponseDTO;
 import ua.pl.poe.sim.dto.mappers.CardBlockMapper;
 import ua.pl.poe.sim.dto.mappers.CardMapper;
 import ua.pl.poe.sim.entity.Card;
 import ua.pl.poe.sim.entity.CardBlock;
 import ua.pl.poe.sim.entity.CardEmission;
+import ua.pl.poe.sim.entity.CardHistory;
+import ua.pl.poe.sim.entity.dictionary.BusinessEventEnum;
 import ua.pl.poe.sim.entity.dictionary.CardStatusEnum;
 import ua.pl.poe.sim.exceptions.ResourceNotFoundException;
-import ua.pl.poe.sim.entity.dictionary.BusinessEventEnum;
 import ua.pl.poe.sim.logging.LogBusinessEvent;
 import ua.pl.poe.sim.repository.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @Service
 public class CardService {
@@ -29,8 +32,9 @@ public class CardService {
     private final TariffRepository tariffRepository;
     private final CardBlockMapper cardBlockMapper;
     private final CardStatusRepository cardStatusRepository;
+    private final CardHistoryRepository cardHistoryRepository;
 
-    public CardService(CardRepository cardRepository, CardEmissionRepository cardEmissionRepository, CardBlockRepository cardBlockRepository, CardMapper cardMapper, OperatorRepository operatorRepository, TariffRepository tariffRepository, CardBlockMapper cardBlockMapper, CardStatusRepository cardStatusRepository) {
+    public CardService(CardRepository cardRepository, CardEmissionRepository cardEmissionRepository, CardBlockRepository cardBlockRepository, CardMapper cardMapper, OperatorRepository operatorRepository, TariffRepository tariffRepository, CardBlockMapper cardBlockMapper, CardStatusRepository cardStatusRepository, CardHistoryRepository cardHistoryRepository) {
         this.cardRepository = cardRepository;
         this.cardEmissionRepository = cardEmissionRepository;
         this.cardBlockRepository = cardBlockRepository;
@@ -39,6 +43,7 @@ public class CardService {
         this.tariffRepository = tariffRepository;
         this.cardBlockMapper = cardBlockMapper;
         this.cardStatusRepository = cardStatusRepository;
+        this.cardHistoryRepository = cardHistoryRepository;
     }
 
     @Transactional
@@ -105,7 +110,8 @@ public class CardService {
     }
 
     @Transactional
-    public CardBlock blockCard(CardBlockDTO block) {
+    @LogBusinessEvent(businessEvent = BusinessEventEnum.BLOCK)
+    public CardBlockDTO blockCard(CardBlockDTO block) {
         CardBlock cardBlock = new CardBlock();
         cardBlockMapper.toCardBlock(cardBlock, block, this);
         cardBlockRepository.save(cardBlock);
@@ -113,7 +119,7 @@ public class CardService {
             card.setStatus(cardStatusRepository.getReferenceById(CardStatusEnum.BLOCKED.getId()));
             cardRepository.save(card);
         });
-        return cardBlock;
+        return cardBlockMapper.toCardBlockDTO(cardBlock);
     }
 
     // TODO: Refactoring!!! Use native query
@@ -141,25 +147,38 @@ public class CardService {
     }
 
     @Transactional
-    public CardBlock unblockCard(CardBlockDTO unblock) {
+    @LogBusinessEvent(businessEvent = BusinessEventEnum.UNBLOCK)
+    public CardBlockDTO unblockCard(CardBlockDTO unblock) {
         Integer cardId = unblock.getCardId();
         CardBlock cardBlock = cardBlockRepository.findLatestBlockEventById(cardId).orElseThrow(() -> new ResourceNotFoundException(String.format("Card with ID %d not found", cardId)));
         cardBlock.setUnblockDate(unblock.getUnblockDate());
         cardBlock.setUnblockedBy(unblock.getUnblockedBy());
         cardBlockRepository.save(cardBlock);
 
-        Card card = cardRepository.findById(cardId).orElseThrow(() -> new ResourceNotFoundException(String.format("Card with ID %d not found", cardId)));
-        // TODO: Take previous status from CARD_HISTORY
-        card.setStatus(cardStatusRepository.getReferenceById(CardStatusEnum.ACTIVATED.getId()));
+        Card card = cardRepository.findById(cardId).orElseThrow(() -> new ResourceNotFoundException(String.format("Card with ID %d no1t found", cardId)));
+        Integer previousStatusId = CardStatusEnum.NEW.getId();
+        Optional<CardHistory> previousStatus = cardHistoryRepository.findPreviousStatus(cardId);
+        if (previousStatus.isPresent()) {
+            previousStatusId = previousStatus.get().getCardStatusId();
+        }
+        card.setStatus(cardStatusRepository.getReferenceById(previousStatusId));
         cardRepository.save(card);
 
-        return cardBlock;
+        return cardBlockMapper.toCardBlockDTO(cardBlock);
 
     }
 
-    @LogBusinessEvent(businessEvent = BusinessEventEnum.BLOCK)
     public CardBlockDTO fetchBlockInfoByCard(Integer cardId) {
         CardBlock cardBlock = cardBlockRepository.findByCardIdAndUnblockDateIsNull(cardId).orElseThrow(() -> new ResourceNotFoundException(String.format("Card with ID %d not found", cardId)));
         return cardBlockMapper.toCardBlockDTO(cardBlock);
+    }
+
+    @Transactional
+    @LogBusinessEvent(businessEvent = BusinessEventEnum.RESERVE)
+    public MessageResponseDTO reservationCard(Integer cardId) {
+        Card card = cardRepository.findById(cardId).orElseThrow(() -> new ResourceNotFoundException(String.format("Card with ID %d not found", cardId)));
+        card.setIsReserved(true);
+        cardRepository.save(card);
+        return MessageResponseDTO.builder().cardId(cardId).message("Картку зарезервовано").build();
     }
 }

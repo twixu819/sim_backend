@@ -8,8 +8,8 @@ import org.springframework.web.bind.annotation.*;
 import ua.pl.poe.sim.dto.BatchCardsEmissionResponseDTO;
 import ua.pl.poe.sim.dto.CardBlockDTO;
 import ua.pl.poe.sim.dto.CardDTO;
+import ua.pl.poe.sim.dto.MessageResponseDTO;
 import ua.pl.poe.sim.entity.Card;
-import ua.pl.poe.sim.entity.CardBlock;
 import ua.pl.poe.sim.entity.CardEmission;
 import ua.pl.poe.sim.service.CardService;
 import ua.pl.poe.sim.service.reporting.EmissionIDocReport;
@@ -114,7 +114,7 @@ public class CardController {
 
     @Operation(summary = "Блокування картки")
     @PostMapping("/cards/block")
-    public ResponseEntity<CardBlock> blockCard(@RequestBody CardBlockDTO cardBlock) {
+    public ResponseEntity<CardBlockDTO> blockCard(@RequestBody CardBlockDTO cardBlock) {
         return ResponseEntity.ok(cardService.blockCard(cardBlock));
     }
 
@@ -130,7 +130,7 @@ public class CardController {
 
     @Operation(summary = "Розблокування картки")
     @PostMapping("/cards/unblock")
-    public ResponseEntity<CardBlock> unblockCard(@RequestBody CardBlockDTO unblock) {
+    public ResponseEntity<CardBlockDTO> unblockCard(@RequestBody CardBlockDTO unblock) {
         return ResponseEntity.ok(cardService.unblockCard(unblock));
     }
 
@@ -140,6 +140,13 @@ public class CardController {
         CardBlockDTO cardBlock = cardService.fetchBlockInfoByCard(cardId);
         return ResponseEntity.ok(cardBlock);
     }
+
+    @Operation(summary = "Резервування картки")
+    @PatchMapping("/cards/{card-id}/reservation")
+    public ResponseEntity<MessageResponseDTO> reservationCard(@PathVariable("card-id") Integer cardId) {
+        return ResponseEntity.ok(cardService.reservationCard(cardId));
+    }
+
 
 }
 
