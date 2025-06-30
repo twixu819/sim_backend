@@ -34,7 +34,7 @@ public class CardController {
 
     @Operation(summary = "Редагування існуючої картки")
     @PutMapping("/cards")
-    public ResponseEntity<Card> updateCard(@RequestBody CardDTO cardDTO) {
+    public ResponseEntity<CardDTO> updateCard(@RequestBody CardDTO cardDTO) {
         return ResponseEntity.ok(cardService.updateCard(cardDTO));
     }
 
@@ -142,6 +142,12 @@ public class CardController {
     @PatchMapping("/cards/{card-id}/reservation")
     public ResponseEntity<MessageResponseDTO> reservationCard(@PathVariable("card-id") Integer cardId) {
         return ResponseEntity.ok(cardService.reservationCard(cardId));
+    }
+
+    @Operation(summary = "Резервування картки")
+    @PatchMapping("/cards/")
+    public ResponseEntity<MessageResponseDTO> ipAddressUpdate(@RequestBody CardDTO cardDTO) {
+        return ResponseEntity.ok(cardService.ipAddressUpdate(cardDTO));
     }
 
 

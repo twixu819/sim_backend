@@ -11,13 +11,13 @@ import java.util.List;
 public interface TariffMapper {
     @Mapping(source = "operator.id", target = "operatorId")
     @Mapping(source = "operator.operatorName", target = "operatorName")
-    TariffDTO tariffToTariffDTO(Tariff tariff);
+    TariffDTO toTariffDTO(Tariff tariff);
 
     @Mapping(target = "modifiedDate", ignore = true)
     @Mapping(target = "modifiedBy", ignore = true)
     @Mapping(source = "operatorId", target = "operator.id")
     @Mapping(source = "operatorName", target = "operator.operatorName")
-    Tariff tariffDTOToTariff(TariffDTO tariffDTO);
+    Tariff toTariff(TariffDTO tariffDTO);
 
-    List<TariffDTO> tariffsToTariffDTOs(List<Tariff> tariffs);
+    List<TariffDTO> toTariffDTOs(List<Tariff> tariffs);
 }

@@ -10,4 +10,7 @@ public interface CardHistoryRepository extends JpaRepository<CardHistory, Intege
 
     @Query("select history from CardHistory history where history.card.id = ?1 order by history.modifiedDate desc limit 1")
     Optional<CardHistory> findPreviousStatus(Integer cardId);
+
+    @Query("select history from CardHistory history where history.card.id = ?1 order by history.modifiedDate desc limit 1 offset 1")
+    Optional<CardHistory> findPreviousNonBlockedStatus(Integer cardId);
 }

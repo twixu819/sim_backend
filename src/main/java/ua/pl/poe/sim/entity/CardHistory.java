@@ -36,4 +36,10 @@ public class CardHistory extends Auditable {
     @Column(name = "card_status_enum_name", nullable = false, length = Integer.MAX_VALUE)
     private String cardStatusEnumName;
 
+    @Column(name = "old_value")
+    private String oldValue;
+
+    @Column(name = "new_value")
+    private String newValue;
+
 }

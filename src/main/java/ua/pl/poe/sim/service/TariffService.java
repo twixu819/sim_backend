@@ -1,6 +1,5 @@
 package ua.pl.poe.sim.service;
 
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ua.pl.poe.sim.dto.TariffDTO;
@@ -18,29 +17,27 @@ public class TariffService {
 
     private final TariffRepository tariffRepository;
 
-    @Autowired
-    private TariffHistoryService tariffHistoryService;
-    @Autowired
-    private TariffMapper tariffMapper;
-    @Autowired
-    private OperatorService operatorService;
+    private final TariffHistoryService tariffHistoryService;
+    private final TariffMapper tariffMapper;
 
-    public TariffService(TariffRepository tariffRepository) {
+    public TariffService(TariffRepository tariffRepository, TariffHistoryService tariffHistoryService, TariffMapper tariffMapper, OperatorService operatorService) {
         this.tariffRepository = tariffRepository;
+        this.tariffHistoryService = tariffHistoryService;
+        this.tariffMapper = tariffMapper;
     }
 
     @Transactional
     public TariffDTO saveTariff(TariffDTO tariffDTO) {
-        Tariff tariff = tariffMapper.tariffDTOToTariff(tariffDTO);
-        return tariffMapper.tariffToTariffDTO(tariffRepository.save(tariff));
+        Tariff tariff = tariffMapper.toTariff(tariffDTO);
+        return tariffMapper.toTariffDTO(tariffRepository.save(tariff));
     }
 
     public List<TariffDTO> fetchTariffsByOperatorId(Integer id) {
-        return tariffMapper.tariffsToTariffDTOs(tariffRepository.findAllByOperatorId(id));
+        return tariffMapper.toTariffDTOs(tariffRepository.findAllByOperatorId(id));
     }
 
-    public Tariff fetchTariffById(Integer id) {
-        return tariffRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException(String.format("Tariff with ID %d not found", id)));
+    public TariffDTO fetchTariffById(Integer id) {
+        return tariffMapper.toTariffDTO(tariffRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException(String.format("Tariff with ID %d not found", id))));
     }
 
     @Transactional
@@ -49,8 +46,9 @@ public class TariffService {
     }
 
     @Transactional
-    public Tariff updateTariff(Tariff newTariff) {
-        Optional<Tariff> existingTariff = tariffRepository.findById(newTariff.getId());
+    public TariffDTO updateTariff(TariffDTO tariffDTO) {
+        Optional<Tariff> existingTariff = tariffRepository.findById(tariffDTO.getId());
+        Tariff newTariff = tariffMapper.toTariff(tariffDTO);
         Tariff updatedTariff = newTariff;
         if (existingTariff.isPresent()) {
             Tariff currentTariff = existingTariff.get();
@@ -59,11 +57,11 @@ public class TariffService {
             }
             updatedTariff = tariffRepository.save(newTariff);
         }
-        return updatedTariff;
+        return tariffMapper.toTariffDTO(updatedTariff);
     }
 
-    public List<Tariff> fetchAllTariffs() {
-        return tariffRepository.findAll();
+    public List<TariffDTO> fetchAllTariffs() {
+        return tariffMapper.toTariffDTOs(tariffRepository.findAll());
     }
 
     public Tariff changeTariffPrice(Tariff tariff) {

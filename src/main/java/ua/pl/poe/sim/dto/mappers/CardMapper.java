@@ -15,7 +15,7 @@ public interface CardMapper {
     @Mapping(target = "cardId", source = "id")
     @Mapping(target = "cardStatusId", source = "status.id")
     @Mapping(target = "cardStatusName", source = "status.statusName")
-    CardDTO cardToCardDTO(Card card);
+    CardDTO toCardDTO(Card card);
 
     @Mapping(target = "modifiedDate", ignore = true)
     @Mapping(target = "modifiedBy", ignore = true)
@@ -28,5 +28,5 @@ public interface CardMapper {
     @Mapping(source = "cardId", target = "id")
     @Mapping(source = "cardStatusId", target = "status.id")
     @Mapping(source = "cardStatusName", target = "status.statusName")
-    Card cardDTOToCard(CardDTO cardDTO);
+    Card toCard(CardDTO cardDTO);
 }

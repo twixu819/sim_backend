@@ -53,7 +53,7 @@ public class CardService {
     @Transactional
     @LogBusinessEvent(businessEvent = BusinessEventEnum.CREATE)
     public Card saveCard(CardDTO cardDTO) {
-        Card card = cardMapper.cardDTOToCard(cardDTO);
+        Card card = cardMapper.toCard(cardDTO);
         card.setStatus(cardStatusRepository.getReferenceById(CardStatusEnum.NEW.getId()));
         card.setOperator(operatorRepository.getReferenceById(cardDTO.getOperatorId()));
         card.setTariff(tariffRepository.getReferenceById(cardDTO.getTariffId()));
@@ -129,7 +129,7 @@ public class CardService {
 
     // TODO: Refactoring!!! Use native query
     @Transactional
-    public Card updateCard(CardDTO cardDTO) {
+    public CardDTO updateCard(CardDTO cardDTO) {
         Card existingCard = cardRepository.findById(cardDTO.getCardId()).orElseThrow(() -> new ResourceNotFoundException(String.format("Card with ID %d not found", cardDTO.getCardId())));
         existingCard.setStatus(cardStatusRepository.getReferenceById(cardDTO.getCardStatusId()));
         existingCard.setOperator(operatorRepository.getReferenceById(cardDTO.getOperatorId()));
@@ -143,7 +143,7 @@ public class CardService {
         existingCard.setPin2(cardDTO.getPin2());
         existingCard.setPuk2(cardDTO.getPuk2());
 
-        return cardRepository.save(existingCard);
+        return cardMapper.toCardDTO(cardRepository.save(existingCard));
 
     }
 
@@ -160,7 +160,7 @@ public class CardService {
         cardBlock.setUnblockedBy(unblock.getUnblockedBy());
         cardBlockRepository.save(cardBlock);
 
-        Card card = cardRepository.findById(cardId).orElseThrow(() -> new ResourceNotFoundException(String.format("Card with ID %d no1t found", cardId)));
+        Card card = cardRepository.findById(cardId).orElseThrow(() -> new ResourceNotFoundException(String.format("Card with ID %d not found", cardId)));
         Integer previousStatusId = CardStatusEnum.NEW.getId();
         Optional<CardHistory> previousStatus = cardHistoryRepository.findPreviousStatus(cardId);
         if (previousStatus.isPresent()) {
@@ -185,5 +185,10 @@ public class CardService {
         card.setIsReserved(true);
         cardRepository.save(card);
         return MessageResponseDTO.builder().cardId(cardId).message("Картку зарезервовано").build();
+    }
+
+
+    public MessageResponseDTO ipAddressUpdate(CardDTO cardDTO) {
+        throw new UnsupportedOperationException("Not implemented yet");
     }
 }

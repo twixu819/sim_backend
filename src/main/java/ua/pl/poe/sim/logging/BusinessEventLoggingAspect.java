@@ -1,11 +1,10 @@
 package ua.pl.poe.sim.logging;
 
+import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.JoinPoint;
 import org.aspectj.lang.annotation.AfterReturning;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 import ua.pl.poe.sim.dto.BusinessLoggableDTO;
 import ua.pl.poe.sim.entity.CardHistory;
@@ -21,9 +20,8 @@ import java.util.Optional;
 
 @Aspect
 @Component
+@Slf4j
 public class BusinessEventLoggingAspect {
-
-    private static final Logger log = LoggerFactory.getLogger(BusinessEventLoggingAspect.class);
 
     private final CardHistoryRepository cardHistoryRepository;
     private final CardRepository cardRepository;
@@ -62,8 +60,13 @@ public class BusinessEventLoggingAspect {
         cardHistoryEntry.setEventEnumName(eventDefinition);
         Optional<CardHistory> previousStatus = cardHistoryRepository.findPreviousStatus(cardId);
         if (Objects.equals(businessEventEnum.getCardStatus(), CardStatusEnum.UNDEFINED) && previousStatus.isPresent()) {
-            cardHistoryEntry.setCardStatusId(previousStatus.get().getId());
-            cardHistoryEntry.setCardStatusEnumName(previousStatus.get().getCardStatusEnumName());
+            if (previousStatus.get().getCardStatusId().equals(CardStatusEnum.BLOCKED.getId())) {
+                previousStatus = cardHistoryRepository.findPreviousNonBlockedStatus(cardId);
+            }
+            previousStatus.ifPresentOrElse(status -> {
+                cardHistoryEntry.setCardStatusId(status.getCardStatusId());
+                cardHistoryEntry.setCardStatusEnumName(status.getCardStatusEnumName());
+            }, () -> log.info(""));
         } else {
             cardHistoryEntry.setCardStatusId(statusId);
             cardHistoryEntry.setCardStatusEnumName(statusName);

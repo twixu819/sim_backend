@@ -17,6 +17,7 @@ import ua.pl.poe.sim.dto.CardDTO;
 import ua.pl.poe.sim.dto.mappers.CardBlockMapper;
 import ua.pl.poe.sim.dto.mappers.CardEmissionMapper;
 import ua.pl.poe.sim.dto.mappers.CardMapper;
+import ua.pl.poe.sim.dto.mappers.TariffMapper;
 import ua.pl.poe.sim.entity.Card;
 import ua.pl.poe.sim.entity.CardBlock;
 import ua.pl.poe.sim.entity.CardEmission;
@@ -57,6 +58,8 @@ public class CardTest {
     private CardBlockMapper cardBlockMapper;
     @Autowired
     private CardEmissionMapper cardEmissionMapper;
+    @Autowired
+    private TariffMapper tariffMapper;
 
     @BeforeEach
     void init() throws Exception {
@@ -124,13 +127,13 @@ public class CardTest {
 
     @Test
     public void testCardEntityToDtoMapping() throws Exception {
-        CardDTO cardDTO = cardMapper.cardToCardDTO(card);
+        CardDTO cardDTO = cardMapper.toCardDTO(card);
         System.out.println(cardDTO.toString());
-        Card mappedCard = cardMapper.cardDTOToCard(cardDTO);
+        Card mappedCard = cardMapper.toCard(cardDTO);
         mappedCard.setId(cardDTO.getCardId());
         mappedCard.setStatus(statusService.fetchCardStatusById(cardDTO.getCardStatusId()));
         mappedCard.setOperator(operatorService.fetchOperatorById(cardDTO.getOperatorId()));
-        mappedCard.setTariff(tariffService.fetchTariffById(cardDTO.getTariffId()));
+        mappedCard.setTariff(tariffMapper.toTariff(tariffService.fetchTariffById(cardDTO.getTariffId())));
         System.out.println(mappedCard);
     }
 

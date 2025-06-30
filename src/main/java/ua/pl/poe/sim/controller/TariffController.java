@@ -28,7 +28,7 @@ public class TariffController {
 
     @Operation(summary = "Редагування існуючого тарифу")
     @PutMapping("tariffs")
-    public ResponseEntity<Tariff> updateTariff(@RequestBody Tariff tariff) {
+    public ResponseEntity<TariffDTO> updateTariff(@RequestBody TariffDTO tariff) {
         return ResponseEntity.ok(tariffService.updateTariff(tariff));
     }
 
@@ -46,13 +46,13 @@ public class TariffController {
 
     @Operation(summary = "Деталі тарифу по ідентифікатору тарифу")
     @GetMapping("/tariffs/{id}")
-    public ResponseEntity<Tariff> getTariffById(@PathVariable("id") Integer id) {
+    public ResponseEntity<TariffDTO> getTariffById(@PathVariable("id") Integer id) {
         return ResponseEntity.ok(tariffService.fetchTariffById(id));
     }
 
     @Operation(summary = "Масив усіх тарифів")
     @GetMapping("/tariffs")
-    public ResponseEntity<List<Tariff>> getAllTariffs() {
+    public ResponseEntity<List<TariffDTO>> getAllTariffs() {
         return ResponseEntity.ok(tariffService.fetchAllTariffs());
     }
 }
