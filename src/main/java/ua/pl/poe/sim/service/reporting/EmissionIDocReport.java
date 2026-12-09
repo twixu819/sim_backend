@@ -68,7 +68,7 @@ public class EmissionIDocReport {
                 header.createCell(i).setCellValue(headerValues.get(i));
             }
             for (int i = 0; i < cards.size(); i++) {
-                Row row = sheet.createRow(i + 1); // header has 0 position
+                Row row = sheet.createRow(i + 1); // header has position 0
                 row.createCell(0).setCellValue(cards.get(i).getCardNumber());
                 row.createCell(1).setCellValue(cards.get(i).getPhoneNumber());
                 row.createCell(2).setCellValue(Optional.ofNullable(cards.get(i).getIpAddress()).orElse("n/a"));

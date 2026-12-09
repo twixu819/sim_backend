@@ -7,16 +7,12 @@ import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.reflect.MethodSignature;
 import org.springframework.stereotype.Component;
 import ua.pl.poe.sim.dto.BusinessLoggableDTO;
-import ua.pl.poe.sim.entity.CardHistory;
 import ua.pl.poe.sim.entity.dictionary.BusinessEventEnum;
-import ua.pl.poe.sim.entity.dictionary.CardStatusEnum;
 import ua.pl.poe.sim.repository.CardHistoryRepository;
 import ua.pl.poe.sim.repository.CardRepository;
 
 import java.lang.reflect.Method;
 import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
 
 @Aspect
 @Component
@@ -49,7 +45,7 @@ public class BusinessEventLoggingAspect {
     }
 
     private void logBusinessEvent(Integer cardId, BusinessEventEnum businessEventEnum) {
-        Integer statusId = businessEventEnum.getCardStatus().getId();
+/*      Integer statusId = businessEventEnum.getCardStatus().getId();
         String statusName = businessEventEnum.getCardStatus().getStatusName();
         Integer eventId = businessEventEnum.getId();
         String eventDefinition = businessEventEnum.getDefinition();
@@ -74,6 +70,6 @@ public class BusinessEventLoggingAspect {
         cardHistoryRepository.save(cardHistoryEntry);
 
         log.info("Business event {} successfully completed with cardStatus {} for cardId {}", eventDefinition, statusName, cardId);
-
+*/
     }
 }

@@ -10,7 +10,7 @@ public enum CardStatusEnum {
     RESERVED("Зарезервована", 4),
     BLOCKED("Заблокована", 5),
     DEACTIVATED("Деактивована", 6),
-    UNDEFINED("Невідомо", 6);
+    UNDEFINED("Невідомо", 7);
 
     private final String statusName;
     private final int id;

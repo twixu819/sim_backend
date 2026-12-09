@@ -46,7 +46,7 @@ public class CardEmission extends Auditable {
     @Column(name = "card_holder", nullable = false, length = Integer.MAX_VALUE)
     private String cardHolder;
 
-    @Column(name = "idoc_number", nullable = false, length = Integer.MAX_VALUE)
+    @Column(name = "idoc_number", length = Integer.MAX_VALUE)
     private String idocNumber;
 
     @Column(name = "notes", length = Integer.MAX_VALUE)

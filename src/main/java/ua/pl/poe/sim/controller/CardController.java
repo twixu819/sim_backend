@@ -144,12 +144,10 @@ public class CardController {
         return ResponseEntity.ok(cardService.reservationCard(cardId));
     }
 
-    @Operation(summary = "Резервування картки")
-    @PatchMapping("/cards/")
-    public ResponseEntity<MessageResponseDTO> ipAddressUpdate(@RequestBody CardDTO cardDTO) {
-        return ResponseEntity.ok(cardService.ipAddressUpdate(cardDTO));
+    @Operation(summary = "Імпорт карток з Excel файла")
+    @PatchMapping("/cards/import/{file-name}")
+    public ResponseEntity<List<Card>> importCards(@PathVariable("file-name") String fileName) {
+        return ResponseEntity.ok(cardService.importCards(fileName));
     }
-
-
 }
 

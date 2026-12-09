@@ -17,7 +17,9 @@ import ua.pl.poe.sim.entity.dictionary.BusinessEventEnum;
 import ua.pl.poe.sim.entity.dictionary.CardStatusEnum;
 import ua.pl.poe.sim.exceptions.ResourceNotFoundException;
 import ua.pl.poe.sim.logging.LogBusinessEvent;
+import ua.pl.poe.sim.logging.LoggingService;
 import ua.pl.poe.sim.repository.*;
+import ua.pl.poe.sim.utils.CardUtil;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -36,8 +38,11 @@ public class CardService {
     private final CardStatusRepository cardStatusRepository;
     private final CardHistoryRepository cardHistoryRepository;
     private final CardEmissionMapper cardEmissionMapper;
+    private final LoggingService loggingService;
+    private final CardUtil cardUtil;
+    private final ImportService importService;
 
-    public CardService(CardRepository cardRepository, CardEmissionRepository cardEmissionRepository, CardBlockRepository cardBlockRepository, CardMapper cardMapper, OperatorRepository operatorRepository, TariffRepository tariffRepository, CardBlockMapper cardBlockMapper, CardStatusRepository cardStatusRepository, CardHistoryRepository cardHistoryRepository, CardEmissionMapper cardEmissionMapper) {
+    public CardService(CardRepository cardRepository, CardEmissionRepository cardEmissionRepository, CardBlockRepository cardBlockRepository, CardMapper cardMapper, OperatorRepository operatorRepository, TariffRepository tariffRepository, CardBlockMapper cardBlockMapper, CardStatusRepository cardStatusRepository, CardHistoryRepository cardHistoryRepository, CardEmissionMapper cardEmissionMapper, LoggingService loggingService, CardUtil cardUtil, ImportService importService) {
         this.cardRepository = cardRepository;
         this.cardEmissionRepository = cardEmissionRepository;
         this.cardBlockRepository = cardBlockRepository;
@@ -48,18 +53,23 @@ public class CardService {
         this.cardStatusRepository = cardStatusRepository;
         this.cardHistoryRepository = cardHistoryRepository;
         this.cardEmissionMapper = cardEmissionMapper;
+        this.loggingService = loggingService;
+        this.cardUtil = cardUtil;
+        this.importService = importService;
     }
 
     @Transactional
-    @LogBusinessEvent(businessEvent = BusinessEventEnum.CREATE)
     public Card saveCard(CardDTO cardDTO) {
         Card card = cardMapper.toCard(cardDTO);
-        card.setStatus(cardStatusRepository.getReferenceById(CardStatusEnum.NEW.getId()));
+        card.setStatus(cardStatusRepository.getReferenceById(CardStatusEnum.ACTIVATED.getId()));
         card.setOperator(operatorRepository.getReferenceById(cardDTO.getOperatorId()));
         card.setTariff(tariffRepository.getReferenceById(cardDTO.getTariffId()));
         card.setIsReleased(false);
+        card.setIsReserved(true);
+        Card newCard = cardRepository.save(card);
+        loggingService.logBusinessAction(newCard.getId(), BusinessEventEnum.CREATE, null, newCard.getId().toString());
 
-        return cardRepository.save(card);
+        return newCard;
     }
 
     public List<Card> fetchCardsList() {
@@ -67,11 +77,11 @@ public class CardService {
     }
 
     public Card fetchCardById(Integer id) {
-        return cardRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException(String.format("Card with ID %d not found", id)));
+        return cardRepository.findById(id).orElseThrow(() -> new ResourceNotFoundException(String.format("Картку з ID %d не знайдено", id)));
     }
 
     public List<Card> fetchCardByPhoneNumberPattern(String phoneNumberPattern) {
-        return cardRepository.findAllByPhoneNumberContaining(phoneNumberPattern.trim()).orElseThrow(() -> new ResourceNotFoundException(String.format("Card with number %s not found", phoneNumberPattern)));
+        return cardRepository.findAllByPhoneNumberContaining(phoneNumberPattern.trim()).orElseThrow(() -> new ResourceNotFoundException(String.format("Картку з номером телефона %s не знайдено", phoneNumberPattern)));
     }
 
     public Card fetchCardByCardNumber(String cardNumber) {
@@ -79,7 +89,7 @@ public class CardService {
     }
 
     public Card fetchCardByPhoneNumber(String phoneNumber) {
-        return cardRepository.findByPhoneNumber(phoneNumber).orElseThrow(() -> new ResourceNotFoundException(String.format("Card with number %s not found", phoneNumber)));
+        return cardRepository.findByPhoneNumber(phoneNumber).orElseThrow(() -> new ResourceNotFoundException(String.format("Картку з номером телефона %s не знайдено", phoneNumber)));
     }
 
     @Transactional
@@ -101,6 +111,7 @@ public class CardService {
             Card card = cardEmission.getCard();
             card.setIsReleased(true);
             cardsForUpdate.add(card);
+            loggingService.logBusinessAction(card.getId(), BusinessEventEnum.RELEASE, "false", "true");
         });
         cardRepository.saveAll(cardsForUpdate);
         return cardEmissionMapper.toCardEmissionDTO(batchOfCards);
@@ -115,13 +126,13 @@ public class CardService {
     }
 
     @Transactional
-    @LogBusinessEvent(businessEvent = BusinessEventEnum.BLOCK)
     public CardBlockDTO blockCard(CardBlockDTO block) {
         CardBlock cardBlock = new CardBlock();
         cardBlockMapper.toCardBlock(cardBlock, block, this);
         cardBlockRepository.save(cardBlock);
         cardRepository.findById(cardBlock.getCard().getId()).ifPresent(card -> {
             card.setStatus(cardStatusRepository.getReferenceById(CardStatusEnum.BLOCKED.getId()));
+            loggingService.logBusinessAction(card.getId(), BusinessEventEnum.BLOCK, card.getStatus().getStatusName(), CardStatusEnum.BLOCKED.getStatusName());
             cardRepository.save(card);
         });
         return cardBlockMapper.toCardBlockDTO(cardBlock);
@@ -187,8 +198,32 @@ public class CardService {
         return MessageResponseDTO.builder().cardId(cardId).message("Картку зарезервовано").build();
     }
 
-
-    public MessageResponseDTO ipAddressUpdate(CardDTO cardDTO) {
+    private MessageResponseDTO ipAddressUpdate(CardDTO cardDTO) {
         throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    private MessageResponseDTO cardNumberUpdate(CardDTO cardDTO) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    private MessageResponseDTO phoneNumberUpdate(CardDTO cardDTO) {
+        throw new UnsupportedOperationException("Not implemented yet");
+    }
+
+    public List<Card> importCards(String fileName) {
+        cardUtil.validateFile(fileName);
+
+        List<ua.pl.poe.sim.dto.CardDTO> cardDTOs = importService.importCardsFromExcel(fileName);
+        if (cardDTOs.isEmpty()) {
+            return List.of();
+        }
+
+        List<Card> saved = new ArrayList<>();
+        for (ua.pl.poe.sim.dto.CardDTO dto : cardDTOs) {
+            // Reuse existing creation logic to ensure defaults and logging
+            Card created = saveCard(dto);
+            saved.add(created);
+        }
+        return saved;
     }
 }

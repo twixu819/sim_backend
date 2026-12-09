@@ -6,7 +6,7 @@ import ua.pl.poe.sim.entity.dictionary.Operator;
 
 @Mapper(componentModel = "spring")
 public interface OperatorMapper {
-    OperatorDTO operatorToOperatorDTO(Operator operator);
+    OperatorDTO toOperatorDTO(Operator operator);
 
-    Operator operatorDTOToOperator(OperatorDTO operatorDTO);
+    Operator toOperator(OperatorDTO operatorDTO);
 }
