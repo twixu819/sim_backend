@@ -12,8 +12,6 @@ import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import ua.pl.poe.sim.dto.CardDTO;
-import ua.pl.poe.sim.entity.Card;
-import ua.pl.poe.sim.entity.dictionary.CardStatusEnum;
 import ua.pl.poe.sim.exceptions.ResourceNotFoundException;
 import ua.pl.poe.sim.repository.CardRepository;
 import ua.pl.poe.sim.repository.OperatorRepository;
@@ -173,9 +171,11 @@ public class ImportService {
         }
     }
 
+/*
     private boolean isPhoneNumberDuplicateAndActive(String phoneNumber) {
         Optional<Card> byPhoneNumber = cardRepository.findByPhoneNumberAndNotDeactivated(phoneNumber);
-
+        return byPhoneNumber.isPresent();
     }
+*/
 }
 
