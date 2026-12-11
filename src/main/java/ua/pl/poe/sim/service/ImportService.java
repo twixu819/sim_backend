@@ -169,6 +169,18 @@ public class ImportService {
         return result;
 
     }
+    private String normalizePhone(String raw) {
+        if (StringUtils.isBlank(raw)) return null;
+        String digits = raw.replaceAll("\\D", "");
+            if (digits.length() == 9) {
+                return "380" + digits;
+            }
+            if (digits.length() == 10 && digits.startsWith("0")) {
+                return "38" + digits;
+            }
+            return digits;
+}
+
     private Operator resolveOperator(String phone, String fallback) {
         String name = (phone != null && phone.startsWith("+380") && phone.length() >= 6)
                 ? OPERATOR_PREFIXES.getOrDefault(phone.substring(4, 6), fallback)
