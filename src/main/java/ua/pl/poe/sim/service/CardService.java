@@ -4,6 +4,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ua.pl.poe.sim.dto.CardBlockDTO;
 import ua.pl.poe.sim.dto.CardDTO;
+import ua.pl.poe.sim.dto.CardDTO.CardImportDTO;
 import ua.pl.poe.sim.dto.CardEmissionDTO;
 import ua.pl.poe.sim.dto.MessageResponseDTO;
 import ua.pl.poe.sim.dto.mappers.CardBlockMapper;

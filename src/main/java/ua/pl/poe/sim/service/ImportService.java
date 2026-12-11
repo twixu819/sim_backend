@@ -8,7 +8,9 @@ import org.apache.poi.ss.usermodel.*;
 import org.apache.poi.xssf.usermodel.XSSFWorkbook;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 import ua.pl.poe.sim.dto.CardDTO;
+import ua.pl.poe.sim.dto.CardDTO.CardImportDTO;
 import ua.pl.poe.sim.entity.Card;
 import ua.pl.poe.sim.entity.dictionary.CardStatusEnum;
 import ua.pl.poe.sim.entity.dictionary.Operator;
@@ -20,6 +22,7 @@ import ua.pl.poe.sim.service.validation.CardValidator;
 
 import java.io.FileInputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -28,7 +31,8 @@ import java.util.*;
 @Service
 public class ImportService {
     private static final DataFormatter DATA_FORMATTER = new DataFormatter();
-
+    private static final int DEFAULT_TARIFF_ID = 1;
+    private static final String IPV4_REGEX = "^((25[0-5]|(2[0-4]|1\\d|[1-9]|)\\d)\\.?\\b){4}$";
     private static final Map<String, String> OPERATOR_PREFIXES = Map.ofEntries(
             Map.entry("67","Kyivstar"),
             Map.entry("68","Kyivstar"),
@@ -51,10 +55,9 @@ public class ImportService {
     @Value("${file.upload-dir}")
     private String uploadDir;
 
-    public ImportService(TariffRepository tariffRepository, OperatorRepository operatorRepository, CardValidator cardValidator, CardRepository cardRepository) {
+    public ImportService(TariffRepository tariffRepository, OperatorRepository operatorRepository, CardRepository cardRepository) {
         this.tariffRepository = tariffRepository;
         this.operatorRepository = operatorRepository;
-        this.cardValidator = cardValidator;
         this.cardRepository = cardRepository;
     }
 
@@ -69,59 +72,100 @@ public class ImportService {
         return StringUtils.isBlank(value) ? null : value.trim();
     }
 
+
+
     private Sheet validateExcelFile(String fileName) {
-        Path uploadsDir = Paths.get(uploadDir);
-        Path filePath = uploadsDir.resolve(fileName);
+        Path filePath = Paths.get(uploadDir).resolve(fileName);
 
         if (!Files.exists(filePath)) {
             throw new IllegalArgumentException("Файл не знайдено: " + filePath.toAbsolutePath());
         }
 
-        try {
-            FileInputStream fis = new FileInputStream(filePath.toFile());
+        try (FileInputStream fis = new FileInputStream(filePath.toFile())) {
             Workbook workbook = new XSSFWorkbook(fis);
-            {
-
-                Sheet sheet = workbook.getSheetAt(0);
-                Optional.ofNullable(sheet).
-
-                        orElseThrow(() -> new
-
-                                IllegalArgumentException("Документ не містить жодного листа"));
-                Iterator<Row> rowIterator = sheet.rowIterator();
-                if (!rowIterator.hasNext()) {
-                    throw new IllegalArgumentException("Файл не містить жодного запису");
-                }
-
-                Row headerRow = sheet.getRow(0);
-                if (headerRow == null) {
-                    throw new IllegalArgumentException("Відсутній рядок заголовків у файлі");
-                }
-
-                List<ExcelSimsHeader> requiredHeaders = List.of(
-                        ExcelSimsHeader.CARD_NUMBER,
-                        ExcelSimsHeader.PHONE_NUMBER,
-                        ExcelSimsHeader.IP_ADDRESS,
-                        ExcelSimsHeader.APN_NAME,
-                        ExcelSimsHeader.TARIFF
-                );
-
-                for (
-                        ExcelSimsHeader header : requiredHeaders) {
-                    String actualHeader = getByHeader(headerRow, header.getColumnIndex());
-                    if (!header.getColumnName().equalsIgnoreCase(actualHeader)) {
-                        throw new IllegalArgumentException(
-                                String.format("Невірний заголовок у стовпці %d: очікувалось '%s', отримано '%s'", header.getColumnIndex(), header.getColumnName(), actualHeader)
-                        );
-                    }
-                }
-
-                return sheet;
-            }
-        }   catch(IOException e){
+            return extractValidSheet(workbook);
+        } catch (IOException e) {
             throw new RuntimeException("Помилка при зчитуванні файлу: " + e.getMessage(), e);
         }
+    }
 
+    private Sheet validateExcelFile(MultipartFile file) {
+        if (file == null || file.isEmpty()) {
+            throw new IllegalArgumentException("Файл порожній");
+        }
+        String originalName = file.getOriginalFilename();
+        if (originalName == null || (!originalName.toLowerCase(Locale.ROOT).endsWith(".xlsx")
+                & !originalName.toLowerCase(Locale.ROOT).endsWith(".xls"))) {
+            throw new IllegalArgumentException("Непідтримуваний формат файлу. Потрібен .xlsx або .xls");
+        }
+        try (InputStream is = file.getInputStream()) {
+            Workbook workbook = WorkbookFactory.create(is);
+            return extractValidSheet (workbook);
+        }
+        catch (IOException e) {
+            throw new RuntimeException("Помилка при зчитуванні файлу: " + e.getMessage(), e);
+        }
+    }
+    private Sheet extractValidSheet(Workbook workbook) {
+        Sheet sheet = workbook.getSheetAt(0);
+        if (sheet == null || sheet.getPhysicalNumberOfRows() == 0) {
+            throw new IllegalArgumentException("Документ порожній");
+        }
+        if (sheet.getRow(0) == null) {
+            throw new IllegalArgumentException("Відсутній рядок заголовків у файлі");
+        }
+        return sheet;
+    }
+
+    public List<CardImportDTO> importCardsFromExcel(String filename) {
+        Sheet sheet = validateExcelFile(fileName);
+        return parseSheet(sheet);
+    }
+
+    public List<CardImportDTO> importCardsFromExcel(MultipartFile file) {
+        Sheet sheet = validateExcelFile(file);
+        return parseSheet(sheet);
+    }
+
+    private List<CardImportDTO> parseSheet(Sheet sheet) {
+        Row headerRow = sheet.getRow(0);
+
+        Map<String, Integer> columnMap = resolveHeaderIndexes(headerRow);
+        List<CardImportDTO> result = new ArrayList<>();
+        Set<String> seenPhonesInFile = new HashSet<>();
+        Set<String> seenCardsInFile = new HashSet<>();
+
+        for (int r = 1; r <= sheet.getLastRowNum(); r++) {
+            Row row = sheet.getRow(r);
+            if (row == null) continue;
+
+            String rawCardNumber = columnMap.containsKey("ICC") ? getByHeader(row, columnMap.get("ICC")) : null;
+            String rawPhoneNumber = columnMap.containsKey("PHONE") ? getByHeader(row, columnMap.get("PHONE")) : null;
+            String rawIpAddress = columnMap.containsKey("IP") ? getByHeader(row, columnMap.get("IP")) : null;
+            String apnName = columnMap.containsKey("APN") ? getByHeader(row, columnMap.get("APN")) : null;
+            String tariffName = columnMap.containsKey("TARIFF") ? getByHeader(row, columnMap.get("TARIFF")) : null;
+            String operatorFallback = columnMap.containsKey("OPERATOR") ? getByHeader(row, columnMap.get("OPERATOR")) : null;
+
+            if (rawCardNumber == null && rawPhoneNumber == null && rawIpAddress == null && apnName == null) {
+                continue;
+            }
+            
+            CardImportDTO dto = new CardImportDTO();
+            dto.setRowNumber(r + 1);
+            dto.setIpAddress(rawIpAddress);
+            dto.setApnName(apnName);
+            dto.setTariffName(tariffName);
+            
+            List<String> errors = new ArrayList<>();
+            
+            String cardNumber = rawCardNumber == null ? null : rawCardNumber.replaceAll("\\s+", "");
+            dto.setCardNumber(cardNumber);
+            if (StringUtils.isBlank(cardNumber)) {
+                errors.add("Відсутній номер картки ");
+            } else if (!cardNumber.matches("^\\d{18,20}$")) {
+                errors.add("Невірний формат ІСС (очікується 18-20 цифр)")
+            }
+        }
     }
 
     public List<CardDTO> importCardsFromExcel(String fileName) {
