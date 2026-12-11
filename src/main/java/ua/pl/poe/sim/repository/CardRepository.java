@@ -2,9 +2,12 @@ package ua.pl.poe.sim.repository;
 
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 import org.springframework.lang.NonNull;
 import org.springframework.stereotype.Repository;
 import ua.pl.poe.sim.entity.Card;
+import ua.pl.poe.sim.entity.dictionary.CardStatusEnum;
 
 import java.util.List;
 import java.util.Optional;
@@ -34,6 +37,10 @@ public interface CardRepository extends JpaRepository<Card, Integer> {
 
     List<Card> findAllByOperatorId(Integer operatorId);
 
-    /*@Query("select c from Card c where c.phoneNumber = ?1 and c.status.id <> ua.pl.poe.sim.entity.dictionary.CardStatusEnum.DEACTIVATED")
-    Optional<Card> findByPhoneNumberAndNotDeactivated(String phoneNumber);*/
+    @Query("SELECT c FROM Card c WHERE c.phoneNumber = :phoneNumber AND c.status.id <> :deactivatedId")
+    Optional<Card> findByPhoneNumberAndNotDeactivated(@Param("phoneNumber") String phoneNumber, @Param("deactivatedId") Integer deactivatedId);
+
+    default Optional<Card> findByPhoneNumberAndNotDeactivated(String phoneNumber) {
+        return findByPhoneNumberAndNotDeactivated(phoneNumber, CardStatusEnum.DEACTIVATED.getId());
+    }
 }
