@@ -21,6 +21,8 @@ import ua.pl.poe.sim.logging.LogBusinessEvent;
 import ua.pl.poe.sim.logging.LoggingService;
 import ua.pl.poe.sim.repository.*;
 import ua.pl.poe.sim.utils.CardUtil;
+import  org.springframework.web.multipart.MultipartFile;
+import ua.pl.poe.sim.dto.ImportSummaryResponseDTO;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -211,20 +213,53 @@ public class CardService {
         throw new UnsupportedOperationException("Not implemented yet");
     }
 
-    public List<Card> importCards(String fileName) {
-        cardUtil.validateFile(fileName);
 
-        List<ua.pl.poe.sim.dto.CardDTO> cardDTOs = importService.importCardsFromExcel(fileName);
-        if (cardDTOs.isEmpty()) {
-            return List.of();
-        }
+    public ImportSummaryResponseDTO importCardsFromFile(MultipartFile file) {
+            List<CardImportDTO> parsedRows = importService.importCardsFromExcel(file);
 
-        List<Card> saved = new ArrayList<>();
-        for (ua.pl.poe.sim.dto.CardDTO dto : cardDTOs) {
-            // Reuse existing creation logic to ensure defaults and logging
-            Card created = saveCard(dto);
-            saved.add(created);
-        }
-        return saved;
+            int successCount = 0;
+            int errorCount = 0;
+
+            List<ImportSummaryResponseDTO.RowResultDTO> resultRows = new ArrayList<>();
+            for (CardImportDTO row : parsedRows) {
+                ImportSummaryResponseDTO.RowResultDTO rowResult = new ImportSummaryResponseDTO.RowResultDTO();
+                rowResult.setRowNumber(row.getRowNumber());
+
+                rowResult.setRowNumber(row.getRowNumber());
+                rowResult.setCardNumber(row.getCardNumber());
+                rowResult.setPhoneNumber(row.getPhoneNumber());
+                rowResult.setOperatorName(row.getOperatorName());
+
+                if (Boolean.TRUE.equals(row.getValid())) {
+                    try {
+                        CardDTO cardDTO = new CardDTO();
+                        cardDTO.setCardNumber(row.getCardNumber());
+                        cardDTO.setPhoneNumber("+" + row.getPhoneNumber());
+                        cardDTO.setOperatorId(row.getOperatorId());
+                        cardDTO.setTariffId(row.getTariffId());
+                        cardDTO.setIpAddress(row.getIpAddress());
+                        cardDTO.setApnName(row.getApnName());
+                        cardDTO.setCardStatusId(CardStatusEnum.ACTIVATED.getId());
+                        cardDTO.setIsReleased(false);
+                        cardDTO.setIsReleased(false);
+                        Card created = saveCard(cardDTO);
+
+                        rowResult.setStatus("SUSSESS");
+                        rowResult.setCreatedId(created.getId());
+                        successCount++;
+                    } catch (Exception e) {
+                        rowResult.setStatus("ERROR");
+                        rowResult.setErrors(List.of("Помилка збереження в БД: " + e.getMessage()));
+                        errorCount++;
+                    }
+                } else {
+                    rowResult.setStatus("ERROR");
+                    rowResult.setErrors(row.getErrors());
+                    errorCount++;
+                }
+                resultRows.add(rowResult);
+            }
+            return new ImportSummaryResponseDTO(parsedRows.size(), successCount, errorCount,resultRows);
+
     }
 }

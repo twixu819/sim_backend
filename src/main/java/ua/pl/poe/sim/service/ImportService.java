@@ -34,18 +34,18 @@ public class ImportService {
     private static final int DEFAULT_TARIFF_ID = 1;
     private static final String IPV4_REGEX = "^((25[0-5]|(2[0-4]|1\\d|[1-9]|)\\d)\\.?\\b){4}$";
     private static final Map<String, String> OPERATOR_PREFIXES = Map.ofEntries(
-            Map.entry("67","Kyivstar"),
-            Map.entry("68","Kyivstar"),
-            Map.entry("96","Kyivstar"),
-            Map.entry("97","Kyivstar"),
-            Map.entry("98","Kyivstar"),
-            Map.entry("50","Vodafone"),
-            Map.entry("66","Vodafone"),
-            Map.entry("95","Vodafone"),
-            Map.entry("99","Vodafone"),
-            Map.entry("63","Lifecell"),
-            Map.entry("73","Lifecell"),
-            Map.entry("93","Lifecell")
+            Map.entry("67","Київстар"),
+            Map.entry("68","Київстар"),
+            Map.entry("96","Київстар"),
+            Map.entry("97","Київстар"),
+            Map.entry("98","Київстар"),
+            Map.entry("50","vodafone"),
+            Map.entry("66","vodafone"),
+            Map.entry("95","vodafone"),
+            Map.entry("99","vodafone"),
+            Map.entry("63","lifecell"),
+            Map.entry("73","lifecell"),
+            Map.entry("93","lifecell")
     );
 
     final private TariffRepository tariffRepository;
@@ -55,9 +55,10 @@ public class ImportService {
     @Value("${file.upload-dir}")
     private String uploadDir;
 
-    public ImportService(TariffRepository tariffRepository, OperatorRepository operatorRepository, CardRepository cardRepository) {
+    public ImportService(TariffRepository tariffRepository, OperatorRepository operatorRepository, CardValidator cardValidator, CardRepository cardRepository) {
         this.tariffRepository = tariffRepository;
         this.operatorRepository = operatorRepository;
+        this.cardValidator = cardValidator;
         this.cardRepository = cardRepository;
     }
 
@@ -117,7 +118,7 @@ public class ImportService {
         return sheet;
     }
 
-    public List<CardImportDTO> importCardsFromExcel(String filename) {
+    public List<CardImportDTO> importCardsFromExcel(String fileName) {
         Sheet sheet = validateExcelFile(fileName);
         return parseSheet(sheet);
     }
@@ -126,6 +127,25 @@ public class ImportService {
         Sheet sheet = validateExcelFile(file);
         return parseSheet(sheet);
     }
+
+    private Map<String, Integer> resolveHeaderIndexes(Row headerRow) {
+        Map<String, Integer> columnMap = new HashMap<>();
+        for (Cell cell : headerRow) {
+            String raw = getCellString(cell);
+            if (raw != null) {
+                columnMap.put(raw.toUpperCase(Locale.ROOT), cell.getColumnIndex());
+            }
+        }
+
+        if (!columnMap.containsKey(ExcelSimsHeader.CARD_NUMBER.getColumnName())) {
+            throw new IllegalArgumentException("У файлі відсутній обов'язковий стовпець 'ІСС'");
+        }
+        if (!columnMap.containsKey(ExcelSimsHeader.PHONE_NUMBER.getColumnName())) {
+            throw new IllegalArgumentException("У файлі відсутній обов'язковий стовпець 'MSISDN'");
+        }
+        return columnMap;
+    }
+
 
     private List<CardImportDTO> parseSheet(Sheet sheet) {
         Row headerRow = sheet.getRow(0);
@@ -139,12 +159,12 @@ public class ImportService {
             Row row = sheet.getRow(r);
             if (row == null) continue;
 
-            String rawCardNumber = columnMap.containsKey("ICC") ? getByHeader(row, columnMap.get("ICC")) : null;
-            String rawPhoneNumber = columnMap.containsKey("PHONE") ? getByHeader(row, columnMap.get("PHONE")) : null;
-            String rawIpAddress = columnMap.containsKey("IP") ? getByHeader(row, columnMap.get("IP")) : null;
-            String apnName = columnMap.containsKey("APN") ? getByHeader(row, columnMap.get("APN")) : null;
-            String tariffName = columnMap.containsKey("TARIFF") ? getByHeader(row, columnMap.get("TARIFF")) : null;
-            String operatorFallback = columnMap.containsKey("OPERATOR") ? getByHeader(row, columnMap.get("OPERATOR")) : null;
+            String rawCardNumber = columnMap.containsKey(ExcelSimsHeader.CARD_NUMBER.getColumnName()) ? getByHeader(row, columnMap.get(ExcelSimsHeader.CARD_NUMBER.getColumnName())) : null;
+            String rawPhoneNumber = columnMap.containsKey(ExcelSimsHeader.PHONE_NUMBER.getColumnName()) ? getByHeader(row, columnMap.get(ExcelSimsHeader.PHONE_NUMBER.getColumnName())) : null;
+            String rawIpAddress = columnMap.containsKey(ExcelSimsHeader.IP_ADDRESS.getColumnName()) ? getByHeader(row, columnMap.get(ExcelSimsHeader.IP_ADDRESS.getColumnName())) : null;
+            String apnName = columnMap.containsKey(ExcelSimsHeader.APN_NAME.getColumnName()) ? getByHeader(row, columnMap.get(ExcelSimsHeader.APN_NAME.getColumnName())) : null;
+            String tariffName = columnMap.containsKey(ExcelSimsHeader.TARIFF.getColumnName()) ? getByHeader(row, columnMap.get(ExcelSimsHeader.TARIFF.getColumnName())) : null;
+            String operatorFallback = columnMap.containsKey(ExcelSimsHeader.OPERATOR.getColumnName()) ? getByHeader(row, columnMap.get(ExcelSimsHeader.OPERATOR.getColumnName())) : null;
 
             if (rawCardNumber == null && rawPhoneNumber == null && rawIpAddress == null && apnName == null) {
                 continue;
@@ -161,58 +181,55 @@ public class ImportService {
             String cardNumber = rawCardNumber == null ? null : rawCardNumber.replaceAll("\\s+", "");
             dto.setCardNumber(cardNumber);
             if (StringUtils.isBlank(cardNumber)) {
-                errors.add("Відсутній номер картки ");
-            } else if (!cardNumber.matches("^\\d{18,20}$")) {
-                errors.add("Невірний формат ІСС (очікується 18-20 цифр)")
-            }
-        }
-    }
-
-    public List<CardDTO> importCardsFromExcel(String fileName) {
-        Sheet sheet = validateExcelFile(fileName);
-        Iterator<Row> rowIterator = sheet.rowIterator();
-
-        // Skip header. Will be moved to the validateExcelFile method
-        rowIterator.next();
-
-        List<CardDTO> result = new ArrayList<>();
-
-        while (rowIterator.hasNext()) {
-            Row row = rowIterator.next();
-            if (row == null || StringUtils.isBlank(extractCardNumber(row))) continue;
-            CardDTO dto = new CardDTO();
-
-            String cardNumber = extractCardNumber(row);
-            String phoneNumber = extractPhoneNumber(row);
-
-            if (phoneNumber != null && isPhoneNumberDuplicateAndActive(phoneNumber)) {
-                throw new IllegalArgumentException("Картка з номером телефону " + phoneNumber + " вже існує в системі");
-            }
-            if (cardNumber != null && cardRepository.findByCardNumber(cardNumber) != null) {
-                throw new IllegalArgumentException("Картка з номером ІСС " + cardNumber + " вже існує в системі");
+                errors.add("ІСС: Відсутній номер картки ");
+            } else if (!cardValidator.isCardNumberValid(cardNumber)) {
+                errors.add("ІСС: Невірний формат ІСС (очікується 18-20 цифр)");
+            } else if (!seenCardsInFile.add(cardNumber)) {
+                errors.add("ІСС: Дублікат ІСС у файлі");
+            } else if (cardRepository.findByCardNumber(cardNumber) != null){
+                errors.add("ІСС: Картка з таким ІСС вже існує в системі");
             }
 
-            dto.setCardNumber(extractCardNumber(row));
-            dto.setPhoneNumber(extractPhoneNumber(row));
-            dto.setIpAddress(extractIpAddress(row));
-            dto.setApnName(extractApnName(row));
-            String tariffName = extractTariffName(row);
-            dto.setTariffName(tariffName);
-            dto.setTariffId(tariffRepository.findIdByTariffName(tariffName).orElseThrow(() -> new ResourceNotFoundException("Тариф не знайдено")));
+            String phoneNumber = normalizePhone(rawPhoneNumber);
+            dto.setPhoneNumber(phoneNumber != null ? phoneNumber : rawPhoneNumber);
+            if (StringUtils.isBlank(phoneNumber)) {
+                errors.add("MSISDN: Відсутній номер телефону");
+            } else if (!cardValidator.isPhoneNumberValid("+" + phoneNumber)) {
+                errors.add("MSISDN: Невірний формат омеру телефону");
+            } else if (!seenPhonesInFile.add(phoneNumber)) {
+                errors.add("MSISDN: Дублікат номеру телефону у файлі");
+            } else if (isPhoneNumberDuplicateAndActive(phoneNumber)) {
+                errors.add("MSISDN: Картка з таким номером телефонувже існує в системі");
+            }
 
-            Operator operator = resolveOperator(phoneNumber, extractOperatorName(row));
-            if (operator != null) {
+            Operator operator = resolveOperator(phoneNumber, operatorFallback);
+            if (operator !=  null) {
                 dto.setOperatorId(operator.getId());
                 dto.setOperatorName(operator.getOperatorName());
+            } else if (phoneNumber != null && phoneNumber.matches("^380\\d{9}$")) {
+                errors.add("MSISDN: Не вдалося визначити оператора за кодом номеру");
             }
-            dto.setCardStatusId(CardStatusEnum.ACTIVATED.getId());
-            dto.setIsReleased(false);
-            dto.setIsReserved(false);
+
+            if (StringUtils.isNotBlank(rawIpAddress) && !cardValidator.isIpAddressValid(rawIpAddress)) {
+                errors.add("IP: Невірний формат ІР-адреси");
+            }
+
+            Integer tariffId = DEFAULT_TARIFF_ID;
+            if (StringUtils.isNotBlank(tariffName)) {
+                tariffId = tariffRepository.findIdByTariffName(tariffName).orElse(null);
+                if (tariffId == null) {
+                    errors.add("Тариф: Тариф '" + tariffName + "' не знайдено в системі");
+                }
+            }
+            dto.setTariffId(tariffId);
+            dto.setErrors(errors);
+            dto.setValid(errors.isEmpty());
             result.add(dto);
         }
         return result;
-
     }
+
+
     private String normalizePhone(String raw) {
         if (StringUtils.isBlank(raw)) return null;
         String digits = raw.replaceAll("\\D", "");
@@ -226,8 +243,8 @@ public class ImportService {
 }
 
     private Operator resolveOperator(String phone, String fallback) {
-        String name = (phone != null && phone.startsWith("+380") && phone.length() >= 6)
-                ? OPERATOR_PREFIXES.getOrDefault(phone.substring(4, 6), fallback)
+        String name = (phone != null && phone.startsWith("380") && phone.length() == 12)
+                ? OPERATOR_PREFIXES.getOrDefault(phone.substring(3, 5), fallback)
                 :fallback;
         return StringUtils.isBlank(name) ? null : operatorRepository.findFirstByOperatorNameIgnoreCase(name).orElse(null);
     }

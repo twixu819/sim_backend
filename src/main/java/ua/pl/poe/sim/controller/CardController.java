@@ -3,8 +3,10 @@ package ua.pl.poe.sim.controller;
 import io.swagger.v3.oas.annotations.Operation;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
 import ua.pl.poe.sim.dto.*;
 import ua.pl.poe.sim.entity.Card;
 import ua.pl.poe.sim.entity.CardEmission;
@@ -145,9 +147,9 @@ public class CardController {
     }
 
     @Operation(summary = "Імпорт карток з Excel файла")
-    @PatchMapping("/cards/import/{file-name}")
-    public ResponseEntity<List<Card>> importCards(@PathVariable("file-name") String fileName) {
-        return ResponseEntity.ok(cardService.importCards(fileName));
+    @PatchMapping(value = "/cards/import/", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ImportSummaryResponseDTO> importCards(@RequestParam("file")MultipartFile file) {
+        return ResponseEntity.ok(cardService.importCardsFromFile(file));
     }
 }
 

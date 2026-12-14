@@ -43,4 +43,6 @@ public interface CardRepository extends JpaRepository<Card, Integer> {
     default Optional<Card> findByPhoneNumberAndNotDeactivated(String phoneNumber) {
         return findByPhoneNumberAndNotDeactivated(phoneNumber, CardStatusEnum.DEACTIVATED.getId());
     }
+
+    List<Card> cardNumber(String cardNumber);
 }

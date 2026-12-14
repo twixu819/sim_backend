@@ -3,7 +3,6 @@ package ua.pl.poe.sim.dto;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.apache.poi.ss.usermodel.Row;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,6 +24,9 @@ public class ImportSummaryResponseDTO {
         Integer rowNumber;
         String status;
         Integer createdId;
+        String cardNumber;
+        String phoneNumber;
+        String operatorName;
         List<String> errors = new ArrayList<>();
     }
 }
