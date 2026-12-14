@@ -45,6 +45,7 @@ public class ImportService {
             Map.entry("99","vodafone"),
             Map.entry("63","lifecell"),
             Map.entry("73","lifecell"),
+            Map.entry("77","lifecell"),
             Map.entry("93","lifecell")
     );
 
