@@ -191,16 +191,16 @@ public class ImportService {
                 errors.add("ІСС: Картка з таким ІСС вже існує в системі");
             }
 
-            String phoneNumber = normalizePhone(rawPhoneNumber);
+            String phoneNumber = cardValidator.normalizePhoneNumber(rawPhoneNumber);
             dto.setPhoneNumber(phoneNumber != null ? phoneNumber : rawPhoneNumber);
             if (StringUtils.isBlank(phoneNumber)) {
                 errors.add("MSISDN: Відсутній номер телефону");
-            } else if (!cardValidator.isPhoneNumberValid("+" + phoneNumber)) {
-                errors.add("MSISDN: Невірний формат омеру телефону");
+            } else if (!cardValidator.isPhoneNumberValid(rawPhoneNumber)) {
+                errors.add("MSISDN: Невірний формат yомеру телефону");
             } else if (!seenPhonesInFile.add(phoneNumber)) {
                 errors.add("MSISDN: Дублікат номеру телефону у файлі");
             } else if (isPhoneNumberDuplicateAndActive(phoneNumber)) {
-                errors.add("MSISDN: Картка з таким номером телефонувже існує в системі");
+                errors.add("MSISDN: Картка з таким номером телефону вже існує в системі");
             }
 
             Operator operator = resolveOperator(phoneNumber, operatorFallback);
@@ -231,17 +231,7 @@ public class ImportService {
     }
 
 
-    private String normalizePhone(String raw) {
-        if (StringUtils.isBlank(raw)) return null;
-        String digits = raw.replaceAll("\\D", "");
-            if (digits.length() == 9) {
-                return "380" + digits;
-            }
-            if (digits.length() == 10 && digits.startsWith("0")) {
-                return "38" + digits;
-            }
-            return digits;
-}
+
 
     private Operator resolveOperator(String phone, String fallback) {
         String name = (phone != null && phone.startsWith("380") && phone.length() == 12)
@@ -250,46 +240,6 @@ public class ImportService {
         return StringUtils.isBlank(name) ? null : operatorRepository.findFirstByOperatorNameIgnoreCase(name).orElse(null);
     }
 
-
-    private String extractOperatorName(Row row) {
-        String operatorName = getByHeader(row, ExcelSimsHeader.OPERATOR.getColumnIndex());
-        return StringUtils.isBlank(operatorName) ? null : operatorName;
-    }
-
-    private String extractTariffName(Row row) {
-        String tariffName = getByHeader(row, ExcelSimsHeader.TARIFF.getColumnIndex());
-        return StringUtils.isBlank(tariffName) ? null : tariffName;
-    }
-
-    private String extractApnName(Row row) {
-        String apnName = getByHeader(row, ExcelSimsHeader.APN_NAME.getColumnIndex());
-        return StringUtils.isBlank(apnName) ? null : apnName;
-    }
-
-    private String extractPhoneNumber(Row row) {
-        String phoneNumber = getByHeader(row, ExcelSimsHeader.PHONE_NUMBER.getColumnIndex());
-        if (StringUtils.isNotBlank(phoneNumber) && cardValidator.isPhoneNumberValid(phoneNumber)) {
-            PhoneNumberUtil phoneNumberUtil = PhoneNumberUtil.getInstance();
-            Phonenumber.PhoneNumber phoneNumberUA;
-            try {
-                phoneNumberUA = phoneNumberUtil.parse(phoneNumber, "UA");
-            } catch (NumberParseException e) {
-                return null;
-            }
-            return phoneNumberUtil.format(phoneNumberUA, PhoneNumberUtil.PhoneNumberFormat.E164);
-        } else {
-            return null;
-        }
-    }
-
-    private String extractCardNumber(Row row) {
-        String cardNumber = getByHeader(row, ExcelSimsHeader.CARD_NUMBER.getColumnIndex());
-        if (StringUtils.isNotBlank(cardNumber) && cardValidator.isCardNumberValid(cardNumber)) {
-            return cardNumber;
-        } else {
-            return null;
-        }
-    }
 
     private String extractIpAddress(Row row) {
         String ipAddress = getByHeader(row, ExcelSimsHeader.IP_ADDRESS.getColumnIndex());

@@ -27,12 +27,27 @@ public class CardValidator {
     }
 
     public boolean isPhoneNumberValid(String phoneNumber) {
-        if (phoneNumber == null) return false;
+        if (phoneNumber == null || phoneNumber.isBlank()) {
+            return false;
+        }
         try {
             Phonenumber.PhoneNumber number = phoneNumberUtil.parse(phoneNumber, "UA");
             return phoneNumberUtil.isValidNumberForRegion(number, "UA");
         } catch (NumberParseException e) {
             return false;
+        }
+    }
+
+    public String normalizePhoneNumber(String phoneNumber) {
+        if (phoneNumber == null || phoneNumber.isBlank()) {
+            return null;
+        }
+        try {
+            Phonenumber.PhoneNumber number = phoneNumberUtil.parse(phoneNumber, "UA");
+            return phoneNumberUtil.format(number, PhoneNumberUtil.PhoneNumberFormat.E164)
+                    .substring(1);
+        } catch (NumberParseException e) {
+            return phoneNumber;
         }
     }
 }
