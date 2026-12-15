@@ -3,6 +3,8 @@ package ua.pl.poe.sim.service.validation;
 import com.google.i18n.phonenumbers.NumberParseException;
 import com.google.i18n.phonenumbers.PhoneNumberUtil;
 import com.google.i18n.phonenumbers.Phonenumber;
+import com.google.i18n.phonenumbers.PhoneNumberToCarrierMapper;
+import java.util.Locale;
 import org.springframework.stereotype.Component;
 
 import java.net.InetAddress;
@@ -14,6 +16,17 @@ public class CardValidator {
 
     public boolean isCardNumberValid(String cardNumber) {
         return cardNumber != null && cardNumber.matches("^89380\\d{13,14}$");
+    }
+
+    public String getCarrierForPhoneNumber(String phoneNumber) {
+        if (phoneNumber == null) return null;
+        try {
+            Phonenumber.PhoneNumber number = phoneNumberUtil.parse(phoneNumber, "UA");
+            PhoneNumberToCarrierMapper carrierMapper = PhoneNumberToCarrierMapper.getInstance();
+            return carrierMapper.getNameForNumber(number, Locale.ENGLISH);
+        } catch (NumberParseException e) {
+            return null;
+        }
     }
 
     public boolean isIpAddressValid(String ipAddress) {

@@ -4,8 +4,7 @@ import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import ua.pl.poe.sim.service.validation.CardValidator;
 
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 class CardValidatorTest {
 
@@ -129,5 +128,14 @@ class CardValidatorTest {
     @DisplayName("Card number: содержит нецифровые символы -> false")
     void isCardNumberValid_containsNonDigits_returnsFalse() {
         assertFalse(validator.isCardNumberValid("89380123456789012A"));
+    }
+
+    @Test
+    @DisplayName("Carrier: визначення оператора по укр номеру")
+    void getCarrierForPhoneNumber_validNumbers_returnsCarrierName() {
+        assertEquals("Vodafone", validator.getCarrierForPhoneNumber("0956046757"));
+        assertEquals("Kyivstar", validator.getCarrierForPhoneNumber("+380671234567"));
+        assertEquals("lifecell", validator.getCarrierForPhoneNumber("0631234567"));
+        assertNull(validator.getCarrierForPhoneNumber("invalid"));
     }
 }
