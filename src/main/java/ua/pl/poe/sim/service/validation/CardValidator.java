@@ -13,7 +13,7 @@ public class CardValidator {
     PhoneNumberUtil phoneNumberUtil = PhoneNumberUtil.getInstance();
 
     public boolean isCardNumberValid(String cardNumber) {
-        return cardNumber != null && cardNumber.matches("^89380\\d{13,15}$");
+        return cardNumber != null && cardNumber.matches("^89380\\d{13,14}$");
     }
 
     public boolean isIpAddressValid(String ipAddress) {
