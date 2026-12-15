@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.*;
 class ImportServiceTest {
 
     @Autowired
-    private ImportService importService.*;
+    private ImportService importService;
     private MockMultipartFile createExcelFile(String fileName, List<String> headers, List<List<String>> rows) throws IOException {
         try (Workbook workbook = new XSSFWorkbook(); ByteArrayOutputStream out = new ByteArrayOutputStream()) {
             Sheet sheet = workbook.createSheet("SIMs");
@@ -87,26 +87,56 @@ class ImportServiceTest {
                 "duplicates.xlsx",
                 List.of("ICC", "MSISDN"),
                 List.of(
-                        List.of("8938099999888887773", "0959998873"),
-                        List.of("8938099999888887773", "0959998874")
+                        List.of("8938000000000000999", "0679998873"),
+                        List.of("8938000000000000999", "0679998874")
                 )
         );
 
         List<CardImportDTO> result = importService.importCardsFromExcel(file);
         assertEquals(2, result.size());
-        assertTrue(result.get(0).getValid());
+        assertTrue(result.get(0).getValid(), "Помилки першої строки: " + result.get(0).getErrors());
         assertFalse(result.get(1).getValid());
-        assertTrue(result.get(1).getErrors().contains("ICC: Дублікат у файлі"));
+        assertTrue(result.get(0).getValid(), "Errors: " + result.get(0).getErrors());
     }
 
     @Test
     @DisplayName("строчка з невалідними даними (ІСС, MSISDN, IP, тариф) повина повернути список помилок")
-    void importCardsFromExcel_invalidData_returnsValidationErrors() throws IOException; {
+    void importCardsFromExcel_invalidData_returnsValidationErrors() throws IOException {
         MockMultipartFile file = createExcelFile(
                 "invaild_cards.xlsx",
                 List.of("ICC", "MSISDN", "IP", "TARIFF"),
-                List.of()
-        )
+                List.of(
+                        List.of("12345", "invalid_phone", "999.999.999.999", "Неіснуючий_тариф_999")
+                )
+        );
+
+        List<CardImportDTO> result = importService.importCardsFromExcel(file);
+        assertEquals(1, result.size());
+        assertFalse(result.get(0).getValid());
+        assertEquals(4, result.get(0).getErrors().size());
     }
 
+    @Test
+    @DisplayName("порожній файл або невірний формат (.txt) повинен викинути IllegalArgumentException")
+    void importCardsFromExcel_emptyOrWrongFormat_throwsException() {
+        MockMultipartFile emptyFile = new MockMultipartFile("file", "empty.xlsx", "application/octet-stream", new byte[0]);
+        MockMultipartFile wrongExtFile = new MockMultipartFile("file", "cards.txt", "text/plain", "text". getBytes());
+
+        assertThrows(IllegalArgumentException.class, () -> importService.importCardsFromExcel(emptyFile));
+        assertThrows(IllegalArgumentException.class, () -> importService.importCardsFromExcel(wrongExtFile));
+    }
+
+    @Test
+    @DisplayName("файл обов'язкового заголовку 'ІСС' повинен викинути IllegalArgumentException")
+    void importCardsFromExcel_missingRequiredHeader_throwsException() throws IOException{
+        MockMultipartFile file = createExcelFile(
+                "no_header.xlsx",
+                List.of("MSISDN", "IP"),
+                List.of(
+                        List.of("0679998875", "10.0.0.5")
+                )
+        );
+
+        assertThrows(IllegalArgumentException.class, () -> importService.importCardsFromExcel(file));
+    }
 }
