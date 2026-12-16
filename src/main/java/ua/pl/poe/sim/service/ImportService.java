@@ -33,21 +33,6 @@ public class ImportService {
     private static final DataFormatter DATA_FORMATTER = new DataFormatter();
     private static final int DEFAULT_TARIFF_ID = 1;
     private static final String IPV4_REGEX = "^((25[0-5]|(2[0-4]|1\\d|[1-9]|)\\d)\\.?\\b){4}$";
-    private static final Map<String, String> OPERATOR_PREFIXES = Map.ofEntries(
-            Map.entry("67","Київстар"),
-            Map.entry("68","Київстар"),
-            Map.entry("96","Київстар"),
-            Map.entry("97","Київстар"),
-            Map.entry("98","Київстар"),
-            Map.entry("50","vodafone"),
-            Map.entry("66","vodafone"),
-            Map.entry("95","vodafone"),
-            Map.entry("99","vodafone"),
-            Map.entry("63","lifecell"),
-            Map.entry("73","lifecell"),
-            Map.entry("77","lifecell"),
-            Map.entry("93","lifecell")
-    );
 
     final private TariffRepository tariffRepository;
     final private OperatorRepository operatorRepository;
@@ -234,9 +219,10 @@ public class ImportService {
 
 
     private Operator resolveOperator(String phone, String fallback) {
-        String name = (phone != null && phone.startsWith("380") && phone.length() == 12)
-                ? OPERATOR_PREFIXES.getOrDefault(phone.substring(3, 5), fallback)
-                :fallback;
+        String name = cardValidator.getCarrierForPhoneNumber(phone);
+        if (StringUtils.isBlank(name)) {
+         name = fallback;
+        }
         return StringUtils.isBlank(name) ? null : operatorRepository.findFirstByOperatorNameIgnoreCase(name).orElse(null);
     }
 
