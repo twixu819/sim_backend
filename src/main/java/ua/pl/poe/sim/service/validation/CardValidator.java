@@ -24,7 +24,7 @@ public class CardValidator {
             String normalized = phoneNumber.startsWith("380") ? "+" + phoneNumber : phoneNumber;
             Phonenumber.PhoneNumber number = phoneNumberUtil.parse(normalized, "UA");
             PhoneNumberToCarrierMapper carrierMapper = PhoneNumberToCarrierMapper.getInstance();
-            return carrierMapper.getNameForNumber(number, Locale.ENGLISH);
+            String carrier = carrierMapper.getNameForNumber(number, Locale.ENGLISH);
             if ("Kyivstar".equalsIgnoreCase(carrier)) {
                 return "Київстар";
             }
