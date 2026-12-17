@@ -2,6 +2,7 @@ package ua.pl.poe.sim.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
 import lombok.RequiredArgsConstructor;
+import org.apache.poi.ss.usermodel.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -15,6 +16,11 @@ import ua.pl.poe.sim.service.CardService;
 import ua.pl.poe.sim.service.reporting.EmissionIDocReport;
 import ua.pl.poe.sim.service.validation.CardValidator;
 
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.InputStreamReader;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.List;
 
 @CrossOrigin
@@ -40,6 +46,44 @@ public class CardController {
     public ResponseEntity<CardDTO> updateCard(@RequestBody CardDTO cardDTO) {
         return ResponseEntity.ok(cardService.updateCard(cardDTO));
     }
+
+    @Operation(summary = "Інформація про номери телефонів з файлу")
+    @PostMapping(value = "/phone-info/file", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public List<PhoneInfoResponse> inspectPhoneNumbersFromFile(
+            @RequestParam("file") MultipartFile file) throws IOException {
+        List<PhoneInfoResponse> results = new ArrayList<>();
+        String fileName = file.getOriginalFilename() != null
+                ? file.getOriginalFilename().toLowerCase()
+                : "";
+        if (fileName.endsWith(".xlsx") || fileName.endsWith(".xls")) {
+            DataFormatter formatter = new DataFormatter();
+            try (Workbook workbook = WorkbookFactory.create(file.getInputStream())) {
+                Sheet sheet = workbook.getSheetAt(0);
+                for (Row row : sheet) {
+                    Cell cell = row.getCell(0);
+                    if (cell == null) continue;
+                    String phone = formatter.formatCellValue(cell).trim();
+                    if (!phone.isEmpty()) {
+                        results.add(cardValidator.inspectPhoneNumber(phone));
+                    }
+                }
+            }
+        } else {
+            try (BufferedReader reader = new BufferedReader(
+                    new InputStreamReader(file.getInputStream(), StandardCharsets.UTF_8))) {
+
+                String line;
+                while ((line = reader.readLine()) != null) {
+                    String phone = line.trim();
+                    if (!phone.isEmpty()) {
+                        results.add(cardValidator.inspectPhoneNumber(phone));
+                    }
+                }
+            }
+        }
+        return results;
+    }
+
 
     @Operation(summary = "Передача картки з бази до філії")
     @PostMapping("/cards/emission")
