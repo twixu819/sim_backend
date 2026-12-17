@@ -5,7 +5,7 @@ import lombok.Data;
 
 @Data
 @Builder
-public class PhoneInfoResponse {
+public class PhoneInfoResponseDTO {
     private String rawNumber;
     private boolean valid;
     private String countryCode;

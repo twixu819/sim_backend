@@ -49,9 +49,9 @@ public class CardController {
 
     @Operation(summary = "Інформація про номери телефонів з файлу")
     @PostMapping(value = "/phone-info/file", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public List<PhoneInfoResponse> inspectPhoneNumbersFromFile(
+    public List<PhoneInfoResponseDTO> inspectPhoneNumbersFromFile(
             @RequestParam("file") MultipartFile file) throws IOException {
-        List<PhoneInfoResponse> results = new ArrayList<>();
+        List<PhoneInfoResponseDTO> results = new ArrayList<>();
         String fileName = file.getOriginalFilename() != null
                 ? file.getOriginalFilename().toLowerCase()
                 : "";
@@ -100,7 +100,7 @@ public class CardController {
 
     @Operation(summary = "інформація про номер телефону")
     @GetMapping("/phone-info")
-    public PhoneInfoResponse getPhoneInfo(@RequestParam String phone) {
+    public PhoneInfoResponseDTO getPhoneInfo(@RequestParam String phone) {
         return cardValidator.inspectPhoneNumber(phone);
     }
 
