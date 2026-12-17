@@ -1,6 +1,7 @@
 package ua.pl.poe.sim.controller;
 
 import io.swagger.v3.oas.annotations.Operation;
+import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -12,21 +13,21 @@ import ua.pl.poe.sim.entity.Card;
 import ua.pl.poe.sim.entity.CardEmission;
 import ua.pl.poe.sim.service.CardService;
 import ua.pl.poe.sim.service.reporting.EmissionIDocReport;
+import ua.pl.poe.sim.service.validation.CardValidator;
 
 import java.util.List;
 
 @CrossOrigin
 @RestController
+@RequiredArgsConstructor
 public class CardController {
 
     private final CardService cardService;
+    private final CardValidator cardValidator;
 
     @Autowired
     EmissionIDocReport emissionIDocReport;
 
-    public CardController(CardService cardService) {
-        this.cardService = cardService;
-    }
 
     @Operation(summary = "Занесення нової картки в систему")
     @PostMapping("/cards")
@@ -51,6 +52,12 @@ public class CardController {
     public ResponseEntity<BatchCardsEmissionResponseDTO> batchCardsEmission(@RequestBody List<CardEmission> batchOfCards) {
         List<CardEmissionDTO> cardsEmission = cardService.batchCardsEmission(batchOfCards);
         return ResponseEntity.ok(emissionIDocReport.generateEmissionIDocReport(cardsEmission));
+    }
+
+    @Operation(summary = "інформація про номер телефону")
+    @GetMapping("/phone-info")
+    public PhoneInfoResponse getPhoneInfo(@RequestParam String phone) {
+        return cardValidator.inspectPhoneNumber(phone);
     }
 
     @Operation(summary = "Масив усіх карток")
