@@ -6,7 +6,7 @@ import com.google.i18n.phonenumbers.Phonenumber;
 import com.google.i18n.phonenumbers.PhoneNumberToCarrierMapper;
 import java.util.Locale;
 import org.springframework.stereotype.Component;
-import ua.pl.poe.sim.dto.PhoneInfoResponseDTO;
+import ua.pl.poe.sim.dto.PhoneDetailsDTO;
 
 import java.net.InetAddress;
 import java.net.UnknownHostException;
@@ -45,9 +45,9 @@ public class CardValidator {
         }
     }
 
-    public PhoneInfoResponseDTO inspectPhoneNumber(String phoneNumber) {
+    public PhoneDetailsDTO inspectPhoneNumber(String phoneNumber) {
         if (phoneNumber == null || phoneNumber.isBlank()) {
-            return PhoneInfoResponseDTO.builder()
+            return PhoneDetailsDTO.builder()
                     .rawNumber(phoneNumber)
                     .valid(false)
                     .build();
@@ -68,7 +68,7 @@ public class CardValidator {
                     ? new Locale("", regionCode).getDisplayCountry(Locale.forLanguageTag("uk"))
                     : null;
 
-            return PhoneInfoResponseDTO.builder()
+            return PhoneDetailsDTO.builder()
                     .rawNumber(phoneNumber)
                     .valid(phoneNumberUtil.isValidNumber(number))
                     .countryCode("+" + number.getCountryCode())
@@ -81,7 +81,7 @@ public class CardValidator {
                     .numberType(phoneNumberUtil.getNumberType(number).name())
                     .build();
         } catch (NumberParseException e) {
-            return PhoneInfoResponseDTO.builder()
+            return PhoneDetailsDTO.builder()
                     .rawNumber(phoneNumber)
                     .valid(false)
                     .build();
