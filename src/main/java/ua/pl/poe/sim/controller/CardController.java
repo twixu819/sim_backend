@@ -60,7 +60,9 @@ public class CardController {
             try (Workbook workbook = WorkbookFactory.create(file.getInputStream())) {
                 Sheet sheet = workbook.getSheetAt(0);
                 for (Row row : sheet) {
-                    Cell cell = row.getCell(0);
+                    if (row.getRowNum() == 0) continue;
+
+                    Cell cell = row.getCell(1);
                     if (cell == null) continue;
                     String phone = formatter.formatCellValue(cell).trim();
                     if (!phone.isEmpty()) {
