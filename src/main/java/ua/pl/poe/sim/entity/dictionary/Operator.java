@@ -20,7 +20,7 @@ public class Operator {
     @Column(name = "operator_id", nullable = false)
     private Integer id;
 
-    @Column(name = "operator_name", nullable = false, length = Integer.MAX_VALUE)
+    @Column(name = "operator_name", nullable = false)
     private String operatorName;
 
 }
