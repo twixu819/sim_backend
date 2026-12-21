@@ -204,5 +204,12 @@ public class CardController {
     public ResponseEntity<ImportSummaryResponseDTO> importCards(@RequestParam("file")MultipartFile file) {
         return ResponseEntity.ok(cardService.importCardsFromFile(file));
     }
+
+    @Operation(summary = "Видалення картки за первиним ключем")
+    @DeleteMapping("/cards/{card-id}")
+    public ResponseEntity<Void> deleteCard(@PathVariable("card-id") Integer cardId) {
+        cardService.deleteCardById(cardId);
+        return ResponseEntity.noContent().build();
+    }
 }
 

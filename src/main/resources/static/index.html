@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Система обліку SIM-карт</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="header">
+    <h1>Система обліку SIM-карт</h1>
+    <div class="header-actions">
+        <label class="btn btn-primary" for="excelFile">Імпорт Excel</label>
+        <input type="file" id="excelFile" accept=".xlsx,.xls" hidden>
+        <button id="refreshBtn" class="btn btn-secondary">Оновити</button>
+    </div>
+</header>
+
+<main class="container">
+    <div id="importResult" class="alert hidden"></div>
+
+    <section class="top-grid">
+        <div class="card">
+            <h2>Перевірка номеру телефону</h2>
+            <div class="inline-form">
+                <input type="text" id="phoneCheckInput" placeholder="380XXXXXXXXX">
+                <button id="phoneCheckBtn" class="btn btn-primary">Перевірити</button>
+            </div>
+            <div id="phoneCheckResult" class="result-box">
+                Введіть номер телефону та натисніть «Перевірити».
+            </div>
+        </div>
+
+        <div class="card">
+            <h2>Масова перевірка файлу</h2>
+            <div class="inline-form">
+                <input type="file" id="bulkCheckFile" accept=".xlsx,.xls,.csv,.txt">
+                <button id="bulkCheckBtn" class="btn btn-primary">Перевірити</button>
+            </div>
+            <div id="bulkCheckResult" class="result-box">
+                Оберіть файл (.xlsx, .xls, .csv, .txt) для перевірки номерів.
+            </div>
+        </div>
+    </section>
+
+    <section class="card">
+        <h2 id="formTitle">Додати / Редагувати SIM-карту</h2>
+        <form id="cardForm" class="card-form">
+            <input type="hidden" id="editCardId">
+            <div class="form-grid">
+                <div class="field">
+                    <label for="cardNumberInput">ICC (номер картки)</label>
+                    <input type="text" id="cardNumberInput" placeholder="893800..." required>
+                </div>
+                <div class="field">
+                    <label for="phoneNumberInput">MSISDN (телефон)</label>
+                    <input type="text" id="phoneNumberInput" placeholder="+380XXXXXXXXX" required>
+                </div>
+                <div class="field">
+                    <label for="ipAddressInput">IP-адреса</label>
+                    <input type="text" id="ipAddressInput" placeholder="10.10.1.5">
+                </div>
+                <div class="field">
+                    <label for="apnNameInput">APN</label>
+                    <input type="text" id="apnNameInput" placeholder="m2m">
+                </div>
+            </div>
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary" id="saveCardBtn">Зберегти</button>
+                <button type="button" class="btn btn-secondary" id="clearFormBtn">Очистити</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <div class="toolbar">
+            <h2>Список SIM-карт</h2>
+            <input type="text" id="searchInput" placeholder="Пошук за номером телефону або ICCID...">
+            <button id="deleteSelectedBtn" class="btn btn-danger btn-sm hidden">Видалити вибрані (0)</button>
+            <span id="counter" class="counter">Завантаження...</span>
+        </div>
+
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                <tr>
+                    <th>№</th>
+                    <th>Номер телефону</th>
+                    <th>Номер картки (ICCID)</th>
+                    <th>APN</th>
+                    <th>IP</th>
+                    <th>Оператор</th>
+                    <th>Статус</th>
+                    <th>Тариф</th>
+                    <th>Дії</th>
+                    <th class="checkbox-cell">
+                        <input type="checkbox" id="selectAllCheckbox" title="Вибрати всі">
+                    </th>
+                </tr>
+                </thead>
+                <tbody id="cardsTableBody">
+                <tr>
+                    <td colspan="10" class="empty">Завантаження даних...</td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</main>
+
+<script src="app.js"></script>
+</body>
+</html>

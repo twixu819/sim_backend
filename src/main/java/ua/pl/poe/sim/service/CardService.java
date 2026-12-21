@@ -97,6 +97,7 @@ public class CardService {
 
     @Transactional
     public void deleteCardById(Integer id) {
+        cardHistoryRepository.deleteByCardId(id);
         cardRepository.deleteById(id);
     }
 
@@ -164,6 +165,7 @@ public class CardService {
     public List<Card> fetchAllCardsByOperator(Integer operatorId) {
         return cardRepository.findAllByOperatorId(operatorId);
     }
+
 
     @Transactional
     @LogBusinessEvent(businessEvent = BusinessEventEnum.UNBLOCK)

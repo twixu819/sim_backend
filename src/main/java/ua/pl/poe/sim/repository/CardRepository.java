@@ -45,4 +45,6 @@ public interface CardRepository extends JpaRepository<Card, Integer> {
     }
 
     List<Card> cardNumber(String cardNumber);
+
+    List<Card> id(Integer id);
 }
