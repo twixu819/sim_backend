@@ -9,3 +9,6 @@ VALUES ( 1, 'Нова' ),
        ( 5, 'Заблокована' ),
        ( 6, 'Деактивована' );
 
+INSERT INTO dbo.tariff (tariff_id, tariff_name, current_price, operator_id)
+VALUES ( 1, 'Default', 0.00, 1 );
+

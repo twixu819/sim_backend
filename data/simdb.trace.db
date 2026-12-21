@@ -1,0 +1,8 @@
+2026-12-21 09:23:56.479063+02:00 jdbc[13]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Синтаксическая ошибка в выражении SQL "[*]jdbc:h2:file:./data/simdb"
+Syntax error in SQL statement "[*]jdbc:h2:file:./data/simdb"; SQL statement:
+jdbc:h2:file:./data/simdb [42000-232]
+2026-12-21 09:24:08.767779+02:00 jdbc[13]: exception
+org.h2.jdbc.JdbcSQLSyntaxErrorException: Синтаксическая ошибка в выражении SQL "SELECT * FROM DBO.CARD_BLOCK DBO[*].TARIFF"
+Syntax error in SQL statement "SELECT * FROM DBO.CARD_BLOCK DBO[*].TARIFF"; SQL statement:
+SELECT * FROM DBO.CARD_BLOCK DBO.TARIFF [42000-232]
