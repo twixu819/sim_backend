@@ -31,7 +31,7 @@ body {
 
 .btn {
     padding: 8px 16px;
-    border-radius: 6px;
+    border-radius: 0;
     border: none;
     font-size: 14px;
     font-weight: 500;
@@ -86,7 +86,7 @@ body {
 
 .card {
     background: #fff;
-    border-radius: 8px;
+    border-radius: 0;
     padding: 18px 20px;
     box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
 }
@@ -110,7 +110,7 @@ body {
     flex: 1;
     padding: 8px 12px;
     border: 1px solid #cbd5e1;
-    border-radius: 6px;
+    border-radius: 0;
     font-size: 14px;
     background: #fff;
 }
@@ -118,7 +118,7 @@ body {
 .result-box {
     background: #f8fafc;
     border: 1px solid #e2e8f0;
-    border-radius: 6px;
+    border-radius: 0;
     padding: 10px 12px;
     font-size: 13px;
     color: #334155;
@@ -158,7 +158,7 @@ body {
     padding: 6px 8px;
     background: #ffffff;
     border: 1px solid #e2e8f0;
-    border-radius: 6px;
+    border-radius: 0;
     font-size: 13px;
 }
 
@@ -174,8 +174,8 @@ body {
 }
 
 .bulk-badge {
-    padding: 2px 6px;
-    border-radius: 4px;
+    padding: 2px 8px;
+    border-radius: 0;
     font-size: 11px;
     font-weight: 600;
 }
@@ -240,7 +240,7 @@ body {
     max-width: 420px;
     padding: 8px 12px;
     border: 1px solid #cbd5e1;
-    border-radius: 6px;
+    border-radius: 0;
     font-size: 14px;
     background: #fff;
 }
@@ -253,7 +253,7 @@ body {
 
 .alert {
     padding: 12px 16px;
-    border-radius: 6px;
+    border-radius: 0;
     font-size: 14px;
 }
 
@@ -276,7 +276,7 @@ body {
 .table-wrapper {
     overflow-x: auto;
     border: 1px solid #e2e8f0;
-    border-radius: 6px;
+    border-radius: 0;
 }
 
 table {
@@ -298,13 +298,6 @@ th {
     font-weight: 600;
 }
 
-.bulk-badge {
-    padding: 3px 10px;
-    border-radius: 999px;
-    font-size: 11px;
-    font-weight: 600;
-}
-
 .checkbox-cell {
     text-align: center;
     width: 44px;
@@ -316,7 +309,6 @@ th {
     cursor: pointer;
     accent-color: #3b82f6;
 }
-
 
 tbody tr:hover {
     background: #f1f5f9;

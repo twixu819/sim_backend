@@ -6,6 +6,8 @@ let selectedIds = new Set();
 const tableBody = document.getElementById("cardsTableBody");
 const searchInput = document.getElementById("searchInput");
 const counter = document.getElementById("counter");
+const phoneCheckClearBtn = document.getElementById("phoneCheckClearBtn");
+const bulkCheckClearBtn = document.getElementById("bulkCheckClearBtn");
 const excelInput = document.getElementById("excelFile");
 const refreshBtn = document.getElementById("refreshBtn");
 const importResult = document.getElementById("importResult");
@@ -64,8 +66,11 @@ function updateSelectionUI() {
     selectAllCheckbox.indeterminate = checkedCount > 0 && checkedCount < rowCheckboxes.length;
 }
 
-async function loadCards() {
-    tableBody.innerHTML = '<tr><td colspan="10" class="empty">Завантаження даних...</td></tr>';
+async function loadCards(showLoading = true) {
+    const scrollY = window.scrollY;
+    if (showLoading) {
+        tableBody.innerHTML = '<tr><td colspan="10" class="empty">Завантаження даних...</td></tr>';
+    }
     try {
         const res = await fetch(`${API_BASE}/cards`);
         if (res.status === 204) {
@@ -77,11 +82,13 @@ async function loadCards() {
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         allCards = await res.json();
 
-        // Убираем из выбранных те ID, которых больше нет в БД
         const existingIds = new Set(allCards.map(c => c.id ?? c.cardId));
         selectedIds = new Set([...selectedIds].filter(id => existingIds.has(id)));
 
         renderTable(allCards);
+        if (!showLoading) {
+            window.scrollTo(0, scrollY);
+        }
     } catch (err) {
         tableBody.innerHTML = `<tr><td colspan="10" class="empty">Помилка завантаження: ${err.message}</td></tr>`;
         counter.textContent = "Помилка";
@@ -170,7 +177,7 @@ deleteSelectedBtn.addEventListener("click", async () => {
         } else {
             showAlert(ids.length === 1 ? "Картку видалено." : `Видалено карток: ${ids.length}.`, "success");
         }
-        await loadCards();
+        await loadCards(false);
     } catch (err) {
         showAlert(`Помилка видалення: ${err.message}`, "error");
     }
@@ -221,7 +228,7 @@ cardForm.addEventListener("submit", async (e) => {
         }
         showAlert(isEdit ? "Картку успішно оновлено." : "Картку успішно додано.", "success");
         clearForm();
-        await loadCards();
+        await loadCards(false);
     } catch (err) {
         showAlert(`Помилка збереження: ${err.message}`, "error");
     }
@@ -297,6 +304,16 @@ bulkCheckBtn.addEventListener("click", async () => {
     }
 });
 
+phoneCheckClearBtn.addEventListener("click", () => {
+    phoneCheckInput.value = "";
+    phoneCheckResult.textContent = "Введіть номер телефону.";
+});
+
+bulkCheckClearBtn.addEventListener("click", () => {
+    bulkCheckFile.value = "";
+    bulkCheckResult.textContent = "Оберіть файл (.xlsx, .xls) для перевірки номерів.";
+});
+
 searchInput.addEventListener("input", () => {
     const q = searchInput.value.trim().toLowerCase();
     if (!q) {
@@ -331,7 +348,7 @@ excelInput.addEventListener("change", async () => {
                 `Імпорт завершено: всього ${data.totalRows}, успішно ${data.successCount}, помилок ${data.errorCount}.`,
                 data.errorCount > 0 ? "error" : "success"
             );
-            await loadCards();
+            await loadCards(false);
         } else {
             showAlert(`Помилка імпорту: HTTP ${res.status}`, "error");
         }
@@ -353,12 +370,12 @@ window.deleteCard = async function (cardId) {
         }
         selectedIds.delete(cardId);
         showAlert("Картку видалено.", "success");
-        await loadCards();
+        await loadCards(false);
     } catch (err) {
         showAlert(`Помилка видалення: ${err.message}`, "error");
     }
 };
 
-refreshBtn.addEventListener("click", loadCards);
+refreshBtn.addEventListener("click", () => loadCards(true));
 
 loadCards();

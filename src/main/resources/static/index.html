@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Система обліку SIM-карт</title>
-    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="style.css?v=2">
 </head>
 <body>
 <header class="header">
@@ -25,20 +25,22 @@
             <div class="inline-form">
                 <input type="text" id="phoneCheckInput" placeholder="380XXXXXXXXX">
                 <button id="phoneCheckBtn" class="btn btn-primary">Перевірити</button>
+                <button id="phoneCheckClearBtn" class="btn btn-secondary">Очистити</button>
             </div>
             <div id="phoneCheckResult" class="result-box">
-                Введіть номер телефону та натисніть «Перевірити».
+                Введіть номер телефону.
             </div>
         </div>
 
         <div class="card">
             <h2>Масова перевірка файлу</h2>
             <div class="inline-form">
-                <input type="file" id="bulkCheckFile" accept=".xlsx,.xls,.csv,.txt">
+                <input type="file" id="bulkCheckFile" accept=".xlsx,.xls">
                 <button id="bulkCheckBtn" class="btn btn-primary">Перевірити</button>
+                <button id="bulkCheckClearBtn" class="btn btn-secondary">Очистити</button>
             </div>
             <div id="bulkCheckResult" class="result-box">
-                Оберіть файл (.xlsx, .xls, .csv, .txt) для перевірки номерів.
+                Оберіть файл (.xlsx, .xls) для перевірки номерів.
             </div>
         </div>
     </section>
